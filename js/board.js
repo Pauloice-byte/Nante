@@ -1,51 +1,16 @@
 
+import {
+    CONFIG,
+    TRACK,
+    SAFE_SPACES
+} from "./config.js";
+
+import {
+    getPieceCoordinates,
+    getTrackPosition
+} from "./rules.js";
+
 const board = document.getElementById("game-board");
-
-const TRACK = [
-    [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
-    [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
-    [0, 7], [0, 8],
-    [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
-    [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
-    [7, 14], [8, 14],
-    [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
-    [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
-    [14, 7], [14, 6],
-    [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
-    [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
-    [7, 0], [6, 0]
-];
-
-const PLAYERS = [
-    {
-        name: "red",
-        homeRow: 0,
-        homeCol: 0,
-        start: [6, 1],
-        lane: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]]
-    },
-    {
-        name: "green",
-        homeRow: 0,
-        homeCol: 9,
-        start: [1, 8],
-        lane: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]]
-    },
-    {
-        name: "yellow",
-        homeRow: 9,
-        homeCol: 9,
-        start: [8, 13],
-        lane: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]]
-    },
-    {
-        name: "blue",
-        homeRow: 9,
-        homeCol: 0,
-        start: [13, 6],
-        lane: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
-    }
-];
 
 const trackMap = new Map();
 const laneMap = new Map();
@@ -54,50 +19,82 @@ TRACK.forEach(([row, col], index) => {
     trackMap.set(`${row}-${col}`, index);
 });
 
-PLAYERS.forEach(player => {
-    player.lane.forEach(([row, col]) => {
-        laneMap.set(`${row}-${col}`, player.name);
+export function renderBoard(players) {
+    if (!board) {
+        throw new Error("NANTE: game board element not found.");
+    }
+
+    board.innerHTML = "";
+    laneMap.clear();
+
+    players.forEach(player => {
+        player.lane.forEach(([row, col]) => {
+            laneMap.set(`${row}-${col}`, player.id);
+        });
     });
-});
 
-function getCellType(row, col) {
-    const key = `${row}-${col}`;
-
-    if (row >= 6 && row <= 8 && col >= 6 && col <= 8) {
-        return "centre";
+    // Build the 15 x 15 board.
+    for (let row = 0; row < CONFIG.BOARD_SIZE; row++) {
+        for (let col = 0; col < CONFIG.BOARD_SIZE; col++) {
+            board.appendChild(createCell(row, col));
+        }
     }
 
-    if (laneMap.has(key)) {
-        return `lane-${laneMap.get(key)}`;
-    }
+    // Add the four home bases.
+    players.forEach(player => {
+        const base = document.createElement("div");
 
-    if (trackMap.has(key)) {
-        return "track";
-    }
+        base.className = `home-base base-${player.id}`;
 
-    if (row <= 5 && col <= 5) return "home-red";
-    if (row <= 5 && col >= 9) return "home-green";
-    if (row >= 9 && col >= 9) return "home-yellow";
-    if (row >= 9 && col <= 5) return "home-blue";
+        base.style.gridRow =
+            `${player.homeRow + 2} / span 4`;
 
-    return "empty";
+        base.style.gridColumn =
+            `${player.homeCol + 2} / span 4`;
+
+        base.dataset.home = player.id;
+
+        board.appendChild(base);
+    });
+
+    renderTokens(players, null, []);
 }
 
 function createCell(row, col) {
     const cell = document.createElement("div");
-    const type = getCellType(row, col);
+
+    const key = `${row}-${col}`;
+    const laneOwner = laneMap.get(key);
+    const trackIndex = trackMap.get(key);
+
+    let type = "empty";
+
+    if (laneOwner) {
+        type = `lane-${laneOwner}`;
+    } else if (trackIndex !== undefined) {
+        type = "track";
+    } else if (row <= 5 && col <= 5) {
+        type = "home-red";
+    } else if (row <= 5 && col >= 9) {
+        type = "home-green";
+    } else if (row >= 9 && col >= 9) {
+        type = "home-yellow";
+    } else if (row >= 9 && col <= 5) {
+        type = "home-blue";
+    } else if (row >= 6 && row <= 8 && col >= 6 && col <= 8) {
+        type = "centre";
+    }
 
     cell.className = `cell ${type}`;
+    cell.dataset.cell = key;
 
-    const player = PLAYERS.find(p =>
-        p.start[0] === row && p.start[1] === col
-    );
-
-    if (player) {
-        cell.classList.add(`start-${player.name}`);
+    if (trackIndex !== undefined && SAFE_SPACES.includes(trackIndex)) {
+        cell.classList.add("safe-space");
     }
 
     if (row === 7 && col === 7) {
+        cell.classList.add("centre-middle");
+
         const label = document.createElement("span");
         label.textContent = "N";
         cell.appendChild(label);
@@ -106,49 +103,98 @@ function createCell(row, col) {
     return cell;
 }
 
-function createHomeBases() {
-    PLAYERS.forEach(player => {
-        const base = document.createElement("div");
-        base.className = `home-base base-${player.name}`;
+function createPieceButton(player, piece, legalIds) {
+    const button = document.createElement("button");
 
-        // Position each home base over its four-by-four area.
-        base.style.gridRow =
-            `${player.homeRow + 2} / span 4`;
+    button.type = "button";
+    button.className = "piece-button";
 
-        base.style.gridColumn =
-            `${player.homeCol + 2} / span 4`;
+    button.dataset.pieceId = piece.id;
+    button.setAttribute(
+        "aria-label",
+        `${player.name}, piece ${piece.index + 1}`
+    );
 
-        for (let i = 0; i < 4; i++) {
-            const piece = document.createElement("div");
-            piece.className = `piece ${player.name}`;
-            piece.title = `${player.name} piece ${i + 1}`;
-            base.appendChild(piece);
-        }
+    const pieceElement = document.createElement("span");
 
-        board.appendChild(base);
-    });
+    pieceElement.className = `piece ${player.id}`;
+
+    button.appendChild(pieceElement);
+
+    const isLegal = legalIds.includes(piece.id);
+
+    if (isLegal) {
+        button.classList.add("legal");
+        button.title = "Click to move this piece";
+    } else {
+        button.disabled = true;
+    }
+
+    return button;
 }
 
-function renderBoard() {
-    if (!board) {
-        console.error("NANTE: #game-board was not found.");
-        return;
-    }
-
-    board.innerHTML = "";
-
-    for (let row = 0; row < 15; row++) {
-        for (let col = 0; col < 15; col++) {
-            board.appendChild(createCell(row, col));
-        }
-    }
-
-    createHomeBases();
-
-    console.log(
-        `NANTE board ready: ${TRACK.length} track squares, ` +
-        `${PLAYERS.length} home bases, 16 pieces.`
+function getCell(row, col) {
+    return board.querySelector(
+        `[data-cell="${row}-${col}"]`
     );
 }
 
-renderBoard();
+function addTokenToContainer(container, player, piece, legalIds) {
+    let stack = container.querySelector(".token-stack");
+
+    if (!stack) {
+        stack = document.createElement("div");
+        stack.className = "token-stack";
+        container.appendChild(stack);
+    }
+
+    stack.appendChild(
+        createPieceButton(player, piece, legalIds)
+    );
+}
+
+export function renderTokens(players, currentPlayer, legalMoves) {
+    // Remove previously rendered tokens.
+    board.querySelectorAll(".token-stack").forEach(stack => {
+        stack.remove();
+    });
+
+    const legalIds = legalMoves.map(piece => piece.id);
+
+    players.forEach(player => {
+        const base = board.querySelector(
+            `[data-home="${player.id}"]`
+        );
+
+        player.pieces.forEach(piece => {
+            let container = null;
+
+            if (piece.progress === -1) {
+                container = base;
+            } else {
+                const coordinates = getPieceCoordinates(
+                    player,
+                    piece.progress
+                );
+
+                if (coordinates) {
+                    container = getCell(
+                        coordinates[0],
+                        coordinates[1]
+                    );
+                }
+            }
+
+            if (!container) {
+                return;
+            }
+
+            addTokenToContainer(
+                container,
+                player,
+                piece,
+                legalIds
+            );
+        });
+    });
+    }
