@@ -9,57 +9,29 @@
 </head>
 <body>
 
-    <main class="app">
+    <header class="game-header">
+        <div>
+            <h1>NANTE</h1>
+            <p>NÃO TE ERRITES</p>
+        </div>
+        <span class="game-label">THE BOARD GAME</span>
+    </header>
 
-        <header class="top-bar">
-            <div class="brand">
-                <h1>NANTE</h1>
-                <p>NÃO TE ERRITES</p>
+    <main>
+        <section class="board-section">
+            <div class="board-heading">
+                <h2>The Board</h2>
+                <p>Four players · One board · No excuses!</p>
             </div>
 
-            <button id="new-game-btn" class="new-game-btn">
-                New Game
-            </button>
-        </header>
-
-        <section class="game-layout">
-
-            <aside class="game-sidebar">
-                <h2>Players</h2>
-
-                <div id="player-list" class="player-list"></div>
-
-                <div class="turn-panel">
-                    <p class="panel-label">CURRENT TURN</p>
-                    <h3 id="current-player">Red Player</h3>
-
-                    <div id="dice-display" class="dice-display">
-                        1
-                    </div>
-
-                    <button id="roll-btn" class="roll-btn">
-                        ROLL DICE
-                    </button>
-
-                    <p id="game-message" class="game-message">
-                        Red starts the game.
-                    </p>
-                </div>
-            </aside>
-
-            <section class="board-area">
-                <div id="game-board" class="game-board"></div>
-            </section>
-
+            <div id="game-board" class="game-board"></div>
         </section>
-
-        <footer>
-            <p>NANTE — Não Te Errites</p>
-        </footer>
-
     </main>
 
-    <script type="module" src="js/game.js"></script>
+    <footer>
+        <p>NANTE · Não Te Errites</p>
+    </footer>
 
+    <script type="module" src="js/board.js"></script>
 </body>
 </html>
