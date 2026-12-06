@@ -1,107 +1,134 @@
-
 import {
     TRACK,
-    TRACK_LENGTH,
-    FINAL_PROGRESS,
-    SAFE_SPACES
+    SAFE_SQUARES,
+    FINISH_PROGRESS
 } from "./config.js";
 
 export function getTrackIndex(player, progress) {
-    if (progress < 0 || progress > 50) return null;
-    return (player.startIndex + progress) % TRACK_LENGTH;
+    if (progress < 0 || progress > 52) {
+        return null;
+    }
+
+    return (player.startIndex + progress) % TRACK.length;
 }
 
 export function getCoordinates(player, progress) {
-    if (progress < 0) return null;
-
-    if (progress <= 50) {
-        return TRACK[getTrackIndex(player, progress)];
+    if (progress >= 0 && progress <= 52) {
+        const index = getTrackIndex(player, progress);
+        return TRACK[index];
     }
 
-    return player.lane[progress - 51] || null;
+    if (progress >= 53 && progress <= 58) {
+        return player.lane[progress - 53];
+    }
+
+    if (progress === FINISH_PROGRESS) {
+        return [7, 7];
+    }
+
+    return null;
+}
+
+export function isSafeSquare(trackIndex) {
+    return SAFE_SQUARES.includes(trackIndex);
 }
 
 export function getLegalMoves(player, diceValue) {
     return player.pieces.filter(piece => {
-        if (piece.finished) return false;
+        if (piece.finished) {
+            return false;
+        }
 
+        // A piece in its base requires a six.
         if (piece.progress === -1) {
             return diceValue === 6;
         }
 
-        return piece.progress + diceValue <= FINAL_PROGRESS;
+        // Exact dice roll required to reach the finish.
+        return piece.progress + diceValue <= FINISH_PROGRESS;
     });
 }
 
-export function movePiece(players, player, piece, diceValue) {
-    if (!player || !piece || piece.finished) {
-        return { success: false, captured: false, finished: false };
+export function movePiece(
+    players,
+    player,
+    piece,
+    diceValue
+) {
+    const result = {
+        captured: [],
+        finished: false,
+        moved: false
+    };
+
+    if (!piece || piece.finished) {
+        return result;
     }
 
     if (piece.progress === -1) {
         if (diceValue !== 6) {
-            return { success: false, captured: false, finished: false };
+            return result;
         }
 
         piece.progress = 0;
+    } else {
+        const nextProgress = piece.progress + diceValue;
 
-        return {
-            success: true,
-            enteredBoard: true,
-            captured: false,
-            finished: false
-        };
+        if (nextProgress > FINISH_PROGRESS) {
+            return result;
+        }
+
+        piece.progress = nextProgress;
     }
 
-    const destination = piece.progress + diceValue;
+    result.moved = true;
 
-    if (destination > FINAL_PROGRESS) {
-        return { success: false, captured: false, finished: false };
-    }
-
-    piece.progress = destination;
-
-    if (destination === FINAL_PROGRESS) {
+    // Reached the centre.
+    if (piece.progress === FINISH_PROGRESS) {
         piece.finished = true;
-
-        return {
-            success: true,
-            captured: false,
-            finished: true
-        };
+        result.finished = true;
+        return result;
     }
 
-    let captured = false;
+    // Captures only occur on the shared outer track.
+    if (piece.progress >= 0 && piece.progress <= 52) {
+        const landingIndex = getTrackIndex(
+            player,
+            piece.progress
+        );
 
-    // Only pieces on the shared track can capture or be captured.
-    if (destination <= 50) {
-        const landingIndex = getTrackIndex(player, destination);
-        const protectedSquare = SAFE_SPACES.includes(landingIndex);
-
-        if (!protectedSquare) {
-            for (const opponent of players) {
-                if (opponent.id === player.id) continue;
-
-                for (const enemyPiece of opponent.pieces) {
-                    if (
-                        enemyPiece.progress >= 0 &&
-                        enemyPiece.progress <= 50 &&
-                        getTrackIndex(opponent, enemyPiece.progress) === landingIndex
-                    ) {
-                        enemyPiece.progress = -1;
-                        enemyPiece.finished = false;
-                        captured = true;
-                    }
+        if (!isSafeSquare(landingIndex)) {
+            players.forEach(opponent => {
+                if (opponent.id === player.id) {
+                    return;
                 }
-            }
+
+                opponent.pieces.forEach(opponentPiece => {
+                    if (
+                        opponentPiece.progress >= 0 &&
+                        opponentPiece.progress <= 52
+                    ) {
+                        const opponentIndex = getTrackIndex(
+                            opponent,
+                            opponentPiece.progress
+                        );
+
+                        if (opponentIndex === landingIndex) {
+                            opponentPiece.progress = -1;
+                            opponentPiece.finished = false;
+
+                            result.captured.push({
+                                player: opponent,
+                                piece: opponentPiece
+                            });
+                        }
+                    }
+                });
+            });
         }
     }
 
-    return {
-        success: true,
-        captured,
-        finished: false
-    };
+    return result;
 }
 
 export function hasWon(player) {
