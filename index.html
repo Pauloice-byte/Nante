@@ -3,105 +3,91 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>NANTE | Não Te Errites</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111722">
+    <title>NANTE – Não Te Errites</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
     <header class="topbar">
-        <div class="brand">
-            <h1>NANTE</h1>
-            <p>NÃO TE ERRITES</p>
-        </div>
-
-        <div class="topbar-right">
-            <span class="game-label">THE BOARD GAME</span>
-            <button id="new-game-btn" class="new-game-btn">
-                New Game
-            </button>
-        </div>
+        <a class="brand" href="./" aria-label="NANTE home">
+            <span class="brand-mark">N</span>
+            <span>
+                <strong>NANTE</strong>
+                <small>NÃO TE ERRITES</small>
+            </span>
+        </a>
+        <button id="new-game-btn" class="secondary-button">New game</button>
     </header>
 
-    <main class="game-layout">
-
-        <section class="board-section">
-
+    <main class="app">
+        <section class="board-area">
             <div class="section-heading">
                 <div>
-                    <h2>The Board</h2>
-                    <p>Roll the dice. Move your pieces. Reach the centre.</p>
+                    <p class="eyebrow">THE CLASSIC BOARD GAME</p>
+                    <h1>Ready to play?</h1>
                 </div>
+                <div class="online-label"><span></span> LOCAL GAME</div>
             </div>
-
-            <div id="game-board" class="game-board"></div>
-
+            <div class="board-frame">
+                <div id="game-board" class="game-board"
+                     aria-label="Four-player NANTE game board"></div>
+            </div>
         </section>
 
-        <aside class="game-panel">
-
-            <div class="panel-card current-player-card">
-                <span class="panel-label">CURRENT PLAYER</span>
-
-                <div class="current-player-info">
-                    <div id="current-player-indicator" class="player-indicator red"></div>
-
+        <aside class="sidebar">
+            <section class="panel turn-panel">
+                <p class="eyebrow">CURRENT TURN</p>
+                <div class="turn-player">
+                    <span id="current-player-indicator" class="player-indicator red"></span>
                     <div>
-                        <h2 id="current-player-name">Red Player</h2>
-                        <p id="game-message">Roll the dice to begin.</p>
+                        <h2 id="current-player-name">Red</h2>
+                        <p id="game-message" aria-live="polite">Roll the dice to begin.</p>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="panel-card dice-card">
-
-                <span class="panel-label">DICE</span>
-
-                <div id="dice-display" class="dice-display">
-                    <span id="dice-number">?</span>
+            <section class="panel dice-panel">
+                <p class="eyebrow">YOUR DICE</p>
+                <div id="dice-display" class="dice">
+                    <span id="dice-number">–</span>
                 </div>
+                <button id="roll-dice-btn" class="primary-button">Roll dice</button>
+                <p class="dice-hint" id="dice-hint">Roll a six to bring a piece out.</p>
+            </section>
 
-                <button id="roll-dice-btn" class="roll-btn">
-                    Roll Dice
-                </button>
+            <section class="panel">
+                <div class="panel-heading">
+                    <p class="eyebrow">PLAYERS</p>
+                    <span class="small-muted">Pieces home</span>
+                </div>
+                <div id="players-list" class="players-list"></div>
+            </section>
 
-            </div>
-
-            <div class="panel-card players-card">
-
-                <span class="panel-label">PLAYERS</span>
-
-                <div id="players-list"></div>
-
-            </div>
-
-            <div class="panel-card instructions-card">
-
-                <span class="panel-label">HOW TO PLAY</span>
-
+            <section class="panel rules-panel">
+                <p class="eyebrow">HOW TO PLAY</p>
                 <ul>
-                    <li>Roll a six to leave home.</li>
-                    <li>Click a highlighted piece to move it.</li>
-                    <li>Capture opponents by landing on them.</li>
-                    <li>Safe spaces protect your pieces.</li>
+                    <li>Roll a six to leave your home.</li>
+                    <li>Select one of your highlighted pieces to move.</li>
+                    <li>Land on an opponent to send them home.</li>
+                    <li>Safe squares protect pieces from capture.</li>
                     <li>Reach the centre with all four pieces to win.</li>
-                    <li>Rolling a six gives you another turn.</li>
+                    <li>A six or a capture earns another turn.</li>
                 </ul>
-
-            </div>
-
+            </section>
         </aside>
-
     </main>
 
-    <footer>
-        NANTE · NÃO TE ERRITES
-    </footer>
+    <div id="winner-overlay" class="winner-overlay hidden">
+        <div class="winner-card">
+            <div class="winner-symbol">🏆</div>
+            <p class="eyebrow">GAME FINISHED</p>
+            <h2 id="winner-name">Red wins!</h2>
+            <p>All four pieces have reached the centre.</p>
+            <button id="play-again-btn" class="primary-button">Play again</button>
+        </div>
+    </div>
 
     <script type="module" src="js/game.js"></script>
-
 </body>
 </html>
