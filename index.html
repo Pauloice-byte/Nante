@@ -1,93 +1,120 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111722">
-    <title>NANTE – Não Te Errites</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171717">
+    <title>NANTE — Não Te Errites</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="topbar">
-        <a class="brand" href="./" aria-label="NANTE home">
-            <span class="brand-mark">N</span>
-            <span>
-                <strong>NANTE</strong>
-                <small>NÃO TE ERRITES</small>
-            </span>
-        </a>
-        <button id="new-game-btn" class="secondary-button">New game</button>
-    </header>
 
-    <main class="app">
-        <section class="board-area">
-            <div class="section-heading">
+    <div class="app-shell">
+
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">N</div>
                 <div>
-                    <p class="eyebrow">THE CLASSIC BOARD GAME</p>
-                    <h1>Ready to play?</h1>
+                    <h1>NANTE</h1>
+                    <span>NÃO TE ERRITES</span>
                 </div>
-                <div class="online-label"><span></span> LOCAL GAME</div>
             </div>
-            <div class="board-frame">
-                <div id="game-board" class="game-board"
-                     aria-label="Four-player NANTE game board"></div>
-            </div>
-        </section>
 
-        <aside class="sidebar">
-            <section class="panel turn-panel">
-                <p class="eyebrow">CURRENT TURN</p>
-                <div class="turn-player">
-                    <span id="current-player-indicator" class="player-indicator red"></span>
+            <div class="angola-label">
+                <span class="flag-black"></span>
+                <span class="flag-red"></span>
+                <span class="flag-gold"></span>
+                <span>FEITO COM ORGULHO</span>
+            </div>
+        </header>
+
+        <main class="game-layout">
+
+            <section class="board-section">
+
+                <div class="section-heading">
                     <div>
-                        <h2 id="current-player-name">Red</h2>
-                        <p id="game-message" aria-live="polite">Roll the dice to begin.</p>
+                        <span class="eyebrow">O JOGO COMEÇA AQUI</span>
+                        <h2>É hora de jogar!</h2>
                     </div>
+                    <div class="round-label">4 JOGADORES</div>
                 </div>
+
+                <div class="board-frame">
+                    <div id="game-board" class="game-board"></div>
+                </div>
+
             </section>
 
-            <section class="panel dice-panel">
-                <p class="eyebrow">YOUR DICE</p>
-                <div id="dice-display" class="dice">
-                    <span id="dice-number">–</span>
-                </div>
-                <button id="roll-dice-btn" class="primary-button">Roll dice</button>
-                <p class="dice-hint" id="dice-hint">Roll a six to bring a piece out.</p>
-            </section>
+            <aside class="game-sidebar">
 
-            <section class="panel">
-                <div class="panel-heading">
-                    <p class="eyebrow">PLAYERS</p>
-                    <span class="small-muted">Pieces home</span>
-                </div>
-                <div id="players-list" class="players-list"></div>
-            </section>
+                <section class="turn-card">
+                    <span class="eyebrow">VEZ DE JOGAR</span>
 
-            <section class="panel rules-panel">
-                <p class="eyebrow">HOW TO PLAY</p>
-                <ul>
-                    <li>Roll a six to leave your home.</li>
-                    <li>Select one of your highlighted pieces to move.</li>
-                    <li>Land on an opponent to send them home.</li>
-                    <li>Safe squares protect pieces from capture.</li>
-                    <li>Reach the centre with all four pieces to win.</li>
-                    <li>A six or a capture earns another turn.</li>
-                </ul>
-            </section>
-        </aside>
-    </main>
+                    <div class="current-player">
+                        <div id="current-player-marker" class="player-marker red"></div>
+                        <div>
+                            <h2 id="current-player-name">Vermelho</h2>
+                            <p id="turn-message">Lança o dado!</p>
+                        </div>
+                    </div>
+
+                    <button id="roll-button" class="roll-button">
+                        <span class="dice-icon" id="dice-face">⚄</span>
+                        <span id="roll-label">LANÇAR DADO</span>
+                    </button>
+
+                    <p id="game-message" class="game-message">
+                        Precisas de um 6 para sair da base.
+                    </p>
+                </section>
+
+                <section class="players-card">
+                    <div class="card-heading">
+                        <h3>JOGADORES</h3>
+                        <span>4 participantes</span>
+                    </div>
+
+                    <div id="players-list" class="players-list"></div>
+                </section>
+
+                <section class="rules-card">
+                    <h3>COMO JOGAR</h3>
+                    <ul>
+                        <li>Consegue um 6 para sair da base.</li>
+                        <li>Captura as peças dos adversários.</li>
+                        <li>As casas seguras protegem as peças.</li>
+                        <li>Chega ao centro com o número exacto.</li>
+                        <li>Três 6 consecutivos fazem perder a vez.</li>
+                    </ul>
+                </section>
+
+                <button id="new-game-button" class="new-game-button">
+                    NOVO JOGO
+                </button>
+
+            </aside>
+
+        </main>
+
+        <footer class="footer">
+            <span>NANTE © 2026</span>
+            <span>ANGOLA <span class="footer-star">★</span></span>
+        </footer>
+
+    </div>
 
     <div id="winner-overlay" class="winner-overlay hidden">
         <div class="winner-card">
-            <div class="winner-symbol">🏆</div>
-            <p class="eyebrow">GAME FINISHED</p>
-            <h2 id="winner-name">Red wins!</h2>
-            <p>All four pieces have reached the centre.</p>
-            <button id="play-again-btn" class="primary-button">Play again</button>
+            <div class="winner-trophy">🏆</div>
+            <span class="eyebrow">FIM DO JOGO</span>
+            <h2 id="winner-title">Vitória!</h2>
+            <p id="winner-message">Conseguiste!</p>
+            <button id="play-again-button">JOGAR NOVAMENTE</button>
         </div>
     </div>
 
     <script type="module" src="js/game.js"></script>
+
 </body>
 </html>
