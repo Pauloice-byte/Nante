@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NANTE | Não Te Errites</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main class="app">
+
+        <header class="top-bar">
+            <div class="brand">
+                <h1>NANTE</h1>
+                <p>NÃO TE ERRITES</p>
+            </div>
+
+            <button id="new-game-btn" class="new-game-btn">
+                New Game
+            </button>
+        </header>
+
+        <section class="game-layout">
+
+            <aside class="game-sidebar">
+                <h2>Players</h2>
+
+                <div id="player-list" class="player-list"></div>
+
+                <div class="turn-panel">
+                    <p class="panel-label">CURRENT TURN</p>
+                    <h3 id="current-player">Red Player</h3>
+
+                    <div id="dice-display" class="dice-display">
+                        1
+                    </div>
+
+                    <button id="roll-btn" class="roll-btn">
+                        ROLL DICE
+                    </button>
+
+                    <p id="game-message" class="game-message">
+                        Red starts the game.
+                    </p>
+                </div>
+            </aside>
+
+            <section class="board-area">
+                <div id="game-board" class="game-board"></div>
+            </section>
+
+        </section>
+
+        <footer>
+            <p>NANTE — Não Te Errites</p>
+        </footer>
+
+    </main>
+
+    <script type="module" src="js/game.js"></script>
+
+</body>
+</html>
