@@ -1,201 +1,168 @@
 
-import { 
-    CONFIG,
-    PLAYERS,
-    TRACK,
-    SAFE_SPACES,
-    HOME_OFFSETS
-} from "./config.js";
+const board = document.getElementById("game-board");
 
-import {
-    getTrackPosition
-} from "./rules.js";
+const TRACK = [
+    [6,1],[6,2],[6,3],[6,4],[6,5],
+    [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+    [0,7],[0,8],
+    [1,8],[2,8],[3,8],[4,8],[5,8],
+    [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+    [7,14],[8,14],
+    [8,13],[8,12],[8,11],[8,10],[8,9],
+    [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+    [14,7],[14,6],
+    [13,6],[12,6],[11,6],[10,6],[9,6],
+    [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+    [7,0],[6,0]
+];
 
-const boardElement = document.getElementById("game-board");
-
-function cell(row, col) {
-    return document.querySelector(
-        `[data-row="${row}"][data-col="${col}"]`
-    );
-}
-
-function addClass(row, col, className) {
-    const element = cell(row, col);
-
-    if (element) {
-        element.classList.add(className);
+const PLAYERS = [
+    {
+        name: "red",
+        home: [0, 0],
+        lane: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+        start: [6,1]
+    },
+    {
+        name: "green",
+        home: [0, 9],
+        lane: [[1,7],[2,7],[3,7],[4,7],[5,7]],
+        start: [1,8]
+    },
+    {
+        name: "yellow",
+        home: [9, 9],
+        lane: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+        start: [8,13]
+    },
+    {
+        name: "blue",
+        home: [9, 0],
+        lane: [[13,7],[12,7],[11,7],[10,7],[9,7]],
+        start: [13,6]
     }
+];
+
+function key(row, col) {
+    return `${row}-${col}`;
 }
 
-function createCells() {
-    boardElement.innerHTML = "";
+const trackMap = new Map();
 
-    for (let row = 0; row < CONFIG.BOARD_SIZE; row++) {
-        for (let col = 0; col < CONFIG.BOARD_SIZE; col++) {
-            const element = document.createElement("div");
+TRACK.forEach(([row, col], index) => {
+    trackMap.set(key(row, col), index);
+});
 
-            element.className = "board-cell";
-            element.dataset.row = row;
-            element.dataset.col = col;
+const laneMap = new Map();
 
-            boardElement.appendChild(element);
-        }
-    }
+PLAYERS.forEach(player => {
+    player.lane.forEach(([row, col]) => {
+        laneMap.set(key(row, col), player.name);
+    });
+});
+
+function getHomePlayer(row, col) {
+    if (row <= 5 && col <= 5) return "red";
+    if (row <= 5 && col >= 9) return "green";
+    if (row >= 9 && col >= 9) return "yellow";
+    if (row >= 9 && col <= 5) return "blue";
+    return null;
 }
 
-function drawTrack() {
-    TRACK.forEach((position, index) => {
-        addClass(position.row, position.col, "track");
+function isHomeBase(row, col) {
+    return PLAYERS.some(player => {
+        const [homeRow, homeCol] = player.home;
 
-        if (SAFE_SPACES.includes(index)) {
-            addClass(position.row, position.col, "safe");
-        }
+        return row >= homeRow + 1 &&
+               row <= homeRow + 4 &&
+               col >= homeCol + 1 &&
+               col <= homeCol + 4 &&
+               row % 3 !== 0 &&
+               col % 3 !== 0;
     });
 }
 
-function drawHomes() {
-    const homes = [
-        {
-            id: "red",
-            startRow: 2,
-            startCol: 2,
-            colour: "red-home"
-        },
-        {
-            id: "green",
-            startRow: 2,
-            startCol: 9,
-            colour: "green-home"
-        },
-        {
-            id: "blue",
-            startRow: 9,
-            startCol: 2,
-            colour: "blue-home"
-        },
-        {
-            id: "yellow",
-            startRow: 9,
-            startCol: 9,
-            colour: "yellow-home"
-        }
-    ];
+function createCell(row, col) {
+    const cell = document.createElement("div");
+    cell.className = "cell empty";
 
-    homes.forEach(home => {
-        for (let row = home.startRow; row < home.startRow + 4; row++) {
-            for (let col = home.startCol; col < home.startCol + 4; col++) {
-                addClass(row, col, home.colour);
-            }
+    const cellKey = key(row, col);
+    const homePlayer = getHomePlayer(row, col);
+
+    if (homePlayer) {
+        cell.className = `cell home-${homePlayer}`;
+    }
+
+    if (trackMap.has(cellKey)) {
+        cell.className = "cell track";
+    }
+
+    if (laneMap.has(cellKey)) {
+        cell.className = `cell lane-${laneMap.get(cellKey)}`;
+    }
+
+    PLAYERS.forEach(player => {
+        const [startRow, startCol] = player.start;
+
+        if (row === startRow && col === startCol) {
+            cell.className = `cell track start-${player.name}`;
         }
+    });
+
+    if (row >= 6 && row <= 8 && col >= 6 && col <= 8) {
+        cell.className = "cell centre";
+    }
+
+    if (row === 7 && col === 7) {
+        const label = document.createElement("span");
+        label.textContent = "N";
+        cell.appendChild(label);
+    }
+
+    return cell;
+}
+
+function createHomeBases() {
+    PLAYERS.forEach(player => {
+        const [homeRow, homeCol] = player.home;
 
         const base = document.createElement("div");
-
-        base.className = "base-inner";
+        base.className = "home-base";
 
         for (let i = 0; i < 4; i++) {
-            const slot = document.createElement("div");
-            slot.className = "base-slot";
-            base.appendChild(slot);
+            const piece = document.createElement("div");
+            piece.className = `piece ${player.name}`;
+            base.appendChild(piece);
         }
 
-        const baseCell = cell(
-            home.startRow + 1,
-            home.startCol + 1
-        );
+        const targetRow = homeRow + 1;
+        const targetCol = homeCol + 1;
 
-        if (baseCell) {
-            baseCell.classList.add("home-base");
-            baseCell.appendChild(base);
+        const cell = board.children[targetRow * 15 + targetCol];
+
+        if (cell) {
+            cell.appendChild(base);
         }
     });
 }
 
-function drawFinishLanes() {
-    PLAYERS.forEach(player => {
-        const className = `home-lane-${player.id}`;
-
-        player.lane.forEach(position => {
-            addClass(position.row, position.col, className);
-        });
-    });
-}
-
-function drawCentre() {
-    const centre = cell(7, 7);
-
-    if (centre) {
-        centre.classList.add("center");
-        centre.textContent = "N";
-    }
-}
-
-export function createBoard() {
-    createCells();
-    drawTrack();
-    drawHomes();
-    drawFinishLanes();
-    drawCentre();
-}
-
-export function getPieceCoordinates(player, piece) {
-    if (piece.position === -1) {
-        const baseOffsets = HOME_OFFSETS[piece.id];
-
-        return {
-            row: player.base.row + baseOffsets.row,
-            col: player.base.col + baseOffsets.col
-        };
+function renderBoard() {
+    if (!board) {
+        console.error("NANTE: game-board element not found.");
+        return;
     }
 
-    if (piece.position < CONFIG.TRACK_LENGTH) {
-        const trackIndex = getTrackPosition(player, piece);
+    board.innerHTML = "";
 
-        return TRACK[trackIndex];
+    for (let row = 0; row < 15; row++) {
+        for (let col = 0; col < 15; col++) {
+            board.appendChild(createCell(row, col));
+        }
     }
 
-    const laneIndex =
-        piece.position - CONFIG.TRACK_LENGTH;
+    createHomeBases();
 
-    return player.lane[laneIndex] || player.lane[player.lane.length - 1];
+    console.log("NANTE board created successfully.");
 }
 
-export function renderTokens(players, currentPlayerId, legalMoves = [], onTokenClick = null) {
-    document.querySelectorAll(".token").forEach(token => {
-        token.remove();
-    });
-
-    players.forEach(player => {
-        player.pieces.forEach(piece => {
-            const position = getPieceCoordinates(player, piece);
-
-            const targetCell = cell(position.row, position.col);
-
-            if (!targetCell) return;
-
-            const token = document.createElement("button");
-
-            token.className = `token ${player.id}`;
-            token.textContent = piece.id + 1;
-            token.type = "button";
-
-            const isSelectable =
-                player.id === currentPlayerId &&
-                legalMoves.includes(piece.id);
-
-            token.disabled = !isSelectable;
-
-            token.title =
-                `${player.name} - Piece ${piece.id + 1}`;
-
-            if (isSelectable) {
-                token.style.outline = "3px solid #17212b";
-                token.style.outlineOffset = "2px";
-                token.addEventListener("click", () => {
-                    onTokenClick?.(piece.id);
-                });
-            }
-
-            targetCell.appendChild(token);
-        });
-    });
-  }
+renderBoard();
