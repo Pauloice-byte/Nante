@@ -1,5 +1,4 @@
-
-import { createPlayers, getPlayerPiecesFinished } from "./players.js";
+import { createPlayers } from "./players.js";
 import { rollDice } from "./dice.js";
 
 import {
@@ -10,261 +9,375 @@ import {
 
 import {
     renderBoard,
-    renderTokens
+    renderTokens,
+    highlightLegalPieces,
+    clearHighlights
 } from "./board.js";
 
-const $ = id => document.getElementById(id);
+const rollButton = document.getElementById("roll-button");
+const rollLabel = document.getElementById("roll-label");
+const diceFace = document.getElementById("dice-face");
 
-const rollButton = $("roll-dice-btn");
-const newGameButton = $("new-game-btn");
-const playAgainButton = $("play-again-btn");
+const currentPlayerName = document.getElementById("current-player-name");
+const currentPlayerMarker = document.getElementById("current-player-marker");
+const turnMessage = document.getElementById("turn-message");
+const gameMessage = document.getElementById("game-message");
 
-const diceDisplay = $("dice-display");
-const diceNumber = $("dice-number");
-const diceHint = $("dice-hint");
+const playersList = document.getElementById("players-list");
 
-const currentName = $("current-player-name");
-const currentIndicator = $("current-player-indicator");
-const message = $("game-message");
+const winnerOverlay = document.getElementById("winner-overlay");
+const winnerTitle = document.getElementById("winner-title");
+const winnerMessage = document.getElementById("winner-message");
 
-const playersList = $("players-list");
-const board = $("game-board");
+const newGameButton = document.getElementById("new-game-button");
+const playAgainButton = document.getElementById("play-again-button");
 
-const winnerOverlay = $("winner-overlay");
-const winnerName = $("winner-name");
+const diceFaces = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
 let players = [];
-let currentIndex = 0;
+let currentPlayerIndex = 0;
+
 let diceValue = null;
-let legalMoves = [];
-let waitingForPiece = false;
-let gameFinished = false;
-let turnId = 0;
+let legalPieces = [];
+
+let consecutiveSixes = 0;
+let gameOver = false;
+let waitingForMove = false;
+
+let turnTimer = null;
 
 function currentPlayer() {
-    return players[currentIndex];
+    return players[currentPlayerIndex];
 }
 
-function setMessage(text) {
-    message.textContent = text;
+function setMessage(message) {
+    gameMessage.textContent = message;
 }
 
-function updateDice(value, animate = false) {
-    diceNumber.textContent = value === null ? "–" : String(value);
-
-    if (animate) {
-        diceDisplay.classList.remove("rolling");
-        void diceDisplay.offsetWidth;
-        diceDisplay.classList.add("rolling");
-    }
-}
-
-function updatePlayers() {
+function renderPlayersList() {
     playersList.innerHTML = "";
 
-    for (let index = 0; index < players.length; index++) {
-        const player = players[index];
+    players.forEach((player, index) => {
+        const finished = player.pieces.filter(
+            piece => piece.finished
+        ).length;
+
         const row = document.createElement("div");
 
         row.className = "player-row";
-        if (index === currentIndex && !gameFinished) {
+
+        if (index === currentPlayerIndex && !gameOver) {
             row.classList.add("active");
         }
 
-        const left = document.createElement("div");
-        left.className = "player-left";
+        row.innerHTML = `
+            <span class="player-dot ${player.id}"></span>
+            <span class="player-row-name">${player.name}</span>
+            <span class="player-progress">${finished}/4 em casa</span>
+        `;
 
-        const dot = document.createElement("span");
-        dot.className = `player-dot ${player.id}`;
-
-        const name = document.createElement("span");
-        name.className = "player-name";
-        name.textContent = player.name;
-
-        const progress = document.createElement("span");
-        progress.className = "player-progress";
-        progress.textContent = `${getPlayerPiecesFinished(player)}/4`;
-
-        left.append(dot, name);
-        row.append(left, progress);
         playersList.appendChild(row);
-    }
+    });
 }
 
-function updateTurnDisplay() {
+function renderTurn() {
     const player = currentPlayer();
 
-    currentName.textContent = player.name;
-    currentIndicator.className = `player-indicator ${player.id}`;
+    currentPlayerName.textContent = player.name;
 
-    updatePlayers();
+    currentPlayerMarker.className =
+        `player-marker ${player.id}`;
+
+    if (waitingForMove) {
+        turnMessage.textContent = "Escolhe uma peça";
+    } else if (diceValue !== null) {
+        turnMessage.textContent = "Dado lançado";
+    } else {
+        turnMessage.textContent = "Lança o dado!";
+    }
+
+    rollButton.disabled =
+        gameOver ||
+        waitingForMove ||
+        diceValue !== null;
+
+    rollLabel.textContent =
+        waitingForMove ? "ESCOLHE UMA PEÇA" : "LANÇAR DADO";
+
+    renderPlayersList();
 }
 
 function render() {
-    renderTokens(players, legalMoves);
-    updatePlayers();
+    renderTokens(players);
+    renderTurn();
 }
 
 function advanceTurn() {
-    currentIndex = (currentIndex + 1) % players.length;
+    clearTimeout(turnTimer);
+
+    currentPlayerIndex =
+        (currentPlayerIndex + 1) % players.length;
 
     diceValue = null;
-    legalMoves = [];
-    waitingForPiece = false;
+    legalPieces = [];
+    consecutiveSixes = 0;
+    waitingForMove = false;
 
-    rollButton.disabled = false;
-    rollButton.textContent = "Roll dice";
+    clearHighlights();
 
-    updateDice(null);
-    updateTurnDisplay();
+    diceFace.textContent = "⚄";
 
-    diceHint.textContent = "Roll a six to bring a piece out.";
-    setMessage(`${currentPlayer().name}'s turn. Roll the dice.`);
+    setMessage(
+        `É a vez de ${currentPlayer().name}. Lança o dado!`
+    );
+
     render();
 }
 
-function startGame() {
-    turnId++;
-
-    players = createPlayers();
-    currentIndex = 0;
+function prepareBonusTurn(message) {
     diceValue = null;
-    legalMoves = [];
-    waitingForPiece = false;
-    gameFinished = false;
+    legalPieces = [];
+    waitingForMove = false;
 
-    winnerOverlay.classList.add("hidden");
+    clearHighlights();
 
-    renderBoard(players);
-    updateDice(null);
-    updateTurnDisplay();
+    setMessage(message);
 
-    rollButton.disabled = false;
-    rollButton.textContent = "Roll dice";
+    render();
+}
 
-    diceHint.textContent = "Roll a six to bring a piece out.";
-    setMessage("Red starts. Roll the dice.");
+function finishGame(player) {
+    gameOver = true;
+    waitingForMove = false;
+    diceValue = null;
+
+    clearHighlights();
+
+    winnerTitle.textContent = `${player.name} venceu!`;
+
+    winnerMessage.textContent =
+        "Conseguiste levar as quatro peças até ao centro. Grande jogo!";
+
+    winnerOverlay.classList.remove("hidden");
+
+    setMessage(`${player.name} ganhou o jogo!`);
 
     render();
 }
 
 function handleRoll() {
-    if (gameFinished || waitingForPiece || rollButton.disabled) return;
+    if (gameOver || waitingForMove || diceValue !== null) {
+        return;
+    }
 
-    const player = currentPlayer();
+    const value = rollDice();
 
-    diceValue = rollDice();
-    updateDice(diceValue, true);
+    diceValue = value;
 
-    legalMoves = getLegalMoves(player, diceValue);
+    diceFace.textContent = diceFaces[value];
 
-    if (legalMoves.length === 0) {
-        if (diceValue === 6) {
-            setMessage(`${player.name} rolled a six, but has no available move. Roll again.`);
-            diceHint.textContent = "You keep your turn after rolling a six.";
+    if (value === 6) {
+        consecutiveSixes++;
+    } else {
+        consecutiveSixes = 0;
+    }
+
+    // Three consecutive sixes: lose the turn.
+    if (consecutiveSixes === 3) {
+        diceValue = null;
+        consecutiveSixes = 0;
+
+        setMessage(
+            "Três seis consecutivos! Perdes a vez."
+        );
+
+        renderTurn();
+
+        turnTimer = setTimeout(() => {
+            advanceTurn();
+        }, 1200);
+
+        return;
+    }
+
+    legalPieces = getLegalMoves(
+        currentPlayer(),
+        value
+    );
+
+    if (legalPieces.length === 0) {
+        if (value === 6) {
+            // A six still grants another roll.
+            setMessage(
+                "Não tens movimentos possíveis. Podes lançar novamente!"
+            );
+
             diceValue = null;
-            legalMoves = [];
-            updateDice(6);
-            rollButton.disabled = false;
-            rollButton.textContent = "Roll again";
-            render();
+
+            renderTurn();
             return;
         }
 
-        setMessage(`${player.name} has no legal move. Turn passes.`);
-        diceHint.textContent = "No piece can move with this roll.";
-        rollButton.disabled = true;
+        setMessage(
+            "Não tens movimentos possíveis. A vez passa ao próximo jogador."
+        );
 
-        const thisTurn = turnId;
-        window.setTimeout(() => {
-            if (!gameFinished && turnId === thisTurn) advanceTurn();
-        }, 900);
+        diceValue = null;
+
+        renderTurn();
+
+        turnTimer = setTimeout(() => {
+            advanceTurn();
+        }, 1000);
 
         return;
     }
 
-    waitingForPiece = true;
-    rollButton.disabled = true;
-    rollButton.textContent = "Select a piece";
+    waitingForMove = true;
 
-    diceHint.textContent = "Select one of your highlighted pieces.";
-    setMessage(`${player.name} rolled ${diceValue}. Choose a piece.`);
-    render();
+    highlightLegalPieces(
+        currentPlayer(),
+        legalPieces
+    );
+
+    if (value === 6) {
+        setMessage(
+            "Saiu um 6! Escolhe uma peça para mover."
+        );
+    } else {
+        setMessage(
+            `Saiu ${value}. Escolhe uma peça destacada.`
+        );
+    }
+
+    renderTurn();
 }
 
-function handlePieceSelection(pieceId) {
-    if (!waitingForPiece || gameFinished) return;
+function handlePieceSelection(event) {
+    const pieceElement = event.target.closest(".piece");
+
+    if (!pieceElement || !waitingForMove || gameOver) {
+        return;
+    }
+
+    const playerId = pieceElement.dataset.player;
+    const pieceId = Number(pieceElement.dataset.piece);
 
     const player = currentPlayer();
-    const piece = player.pieces.find(item => item.id === pieceId);
 
-    if (!piece || !legalMoves.some(item => item.id === pieceId)) return;
+    if (playerId !== player.id) {
+        return;
+    }
 
-    const result = movePiece(players, player, piece, diceValue);
+    const piece = player.pieces.find(
+        item => item.id === pieceId
+    );
 
-    if (!result.success) return;
+    if (!piece || !legalPieces.includes(piece)) {
+        return;
+    }
 
-    waitingForPiece = false;
-    legalMoves = [];
+    const result = movePiece(
+        players,
+        player,
+        piece,
+        diceValue
+    );
+
+    if (!result.moved) {
+        return;
+    }
+
+    const rolledSix = diceValue === 6;
+    const captured = result.captured.length > 0;
+    const finishedPiece = result.finished;
+
+    waitingForMove = false;
+    legalPieces = [];
+
+    clearHighlights();
 
     if (hasWon(player)) {
-        gameFinished = true;
-        rollButton.disabled = true;
-        rollButton.textContent = "Game finished";
-
-        setMessage(`${player.name} has won NANTE!`);
-        winnerName.textContent = `${player.name} wins!`;
-        winnerOverlay.classList.remove("hidden");
-
-        updateTurnDisplay();
-        render();
+        finishGame(player);
         return;
     }
 
-    let eventMessage = `${player.name} moved a piece.`;
+    let message = `${player.name} moveu uma peça.`;
 
-    if (result.enteredBoard) {
-        eventMessage = `${player.name} brought a piece onto the track.`;
-    } else if (result.captured) {
-        eventMessage = `${player.name} captured an opponent!`;
-    } else if (result.finished) {
-        eventMessage = `${player.name} reached the centre!`;
+    if (captured) {
+        message += " Capturou uma peça adversária!";
     }
 
-    const earnedExtraTurn = diceValue === 6 || result.captured;
+    if (finishedPiece) {
+        message += " Uma peça chegou ao centro!";
+    }
 
-    diceValue = null;
-    updateDice(null);
+    // A six, a capture or reaching home grants another roll.
+    const bonusTurn =
+        rolledSix || captured || finishedPiece;
+
+    if (bonusTurn) {
+        let bonusMessage = `${message} Podes jogar novamente!`;
+
+        if (rolledSix) {
+            bonusMessage = `${message} Saiu um 6: lança novamente!`;
+        }
+
+        if (captured) {
+            bonusMessage = `${message} Captura realizada: lança novamente!`;
+        }
+
+        if (finishedPiece) {
+            bonusMessage = `${message} Chegaste a casa: lança novamente!`;
+        }
+
+        prepareBonusTurn(bonusMessage);
+        return;
+    }
+
+    setMessage(message);
+
     render();
 
-    if (earnedExtraTurn) {
-        rollButton.disabled = false;
-        rollButton.textContent = "Roll again";
-        diceHint.textContent = "You earned another turn.";
-        setMessage(`${eventMessage} ${player.name} plays again.`);
-        return;
-    }
+    turnTimer = setTimeout(() => {
+        advanceTurn();
+    }, 850);
+}
 
-    setMessage(eventMessage);
-    rollButton.disabled = true;
+function startNewGame() {
+    clearTimeout(turnTimer);
 
-    const thisTurn = turnId;
+    players = createPlayers();
 
-    window.setTimeout(() => {
-        if (!gameFinished && turnId === thisTurn) advanceTurn();
-    }, 750);
+    currentPlayerIndex = 0;
+    diceValue = null;
+    legalPieces = [];
+
+    consecutiveSixes = 0;
+    gameOver = false;
+    waitingForMove = false;
+
+    winnerOverlay.classList.add("hidden");
+
+    diceFace.textContent = "⚄";
+
+    renderBoard();
+
+    setMessage(
+        "Precisas de um 6 para sair da base."
+    );
+
+    render();
 }
 
 rollButton.addEventListener("click", handleRoll);
-newGameButton.addEventListener("click", startGame);
-playAgainButton.addEventListener("click", startGame);
 
-board.addEventListener("click", event => {
-    const button = event.target.closest("[data-piece-id]");
-    if (!button || button.disabled) return;
+document.getElementById("game-board").addEventListener(
+    "click",
+    handlePieceSelection
+);
 
-    handlePieceSelection(button.dataset.pieceId);
-});
+newGameButton.addEventListener("click", startNewGame);
+playAgainButton.addEventListener("click", startNewGame);
 
-startGame();
-            
+startNewGame();
