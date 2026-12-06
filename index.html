@@ -4,34 +4,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>NANTE | Não Te Errites</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
-    <header class="game-header">
-        <div>
+    <header class="topbar">
+        <div class="brand">
             <h1>NANTE</h1>
             <p>NÃO TE ERRITES</p>
         </div>
-        <span class="game-label">THE BOARD GAME</span>
+
+        <div class="topbar-right">
+            <span class="game-label">THE BOARD GAME</span>
+            <button id="new-game-btn" class="new-game-btn">
+                New Game
+            </button>
+        </div>
     </header>
 
-    <main>
+    <main class="game-layout">
+
         <section class="board-section">
-            <div class="board-heading">
-                <h2>The Board</h2>
-                <p>Four players · One board · No excuses!</p>
+
+            <div class="section-heading">
+                <div>
+                    <h2>The Board</h2>
+                    <p>Roll the dice. Move your pieces. Reach the centre.</p>
+                </div>
             </div>
 
             <div id="game-board" class="game-board"></div>
+
         </section>
+
+        <aside class="game-panel">
+
+            <div class="panel-card current-player-card">
+                <span class="panel-label">CURRENT PLAYER</span>
+
+                <div class="current-player-info">
+                    <div id="current-player-indicator" class="player-indicator red"></div>
+
+                    <div>
+                        <h2 id="current-player-name">Red Player</h2>
+                        <p id="game-message">Roll the dice to begin.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card dice-card">
+
+                <span class="panel-label">DICE</span>
+
+                <div id="dice-display" class="dice-display">
+                    <span id="dice-number">?</span>
+                </div>
+
+                <button id="roll-dice-btn" class="roll-btn">
+                    Roll Dice
+                </button>
+
+            </div>
+
+            <div class="panel-card players-card">
+
+                <span class="panel-label">PLAYERS</span>
+
+                <div id="players-list"></div>
+
+            </div>
+
+            <div class="panel-card instructions-card">
+
+                <span class="panel-label">HOW TO PLAY</span>
+
+                <ul>
+                    <li>Roll a six to leave home.</li>
+                    <li>Click a highlighted piece to move it.</li>
+                    <li>Capture opponents by landing on them.</li>
+                    <li>Safe spaces protect your pieces.</li>
+                    <li>Reach the centre with all four pieces to win.</li>
+                    <li>Rolling a six gives you another turn.</li>
+                </ul>
+
+            </div>
+
+        </aside>
+
     </main>
 
     <footer>
-        <p>NANTE · Não Te Errites</p>
+        NANTE · NÃO TE ERRITES
     </footer>
 
-    <script type="module" src="js/board.js"></script>
+    <script type="module" src="js/game.js"></script>
+
 </body>
 </html>
