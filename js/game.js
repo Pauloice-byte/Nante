@@ -1,13 +1,11 @@
 
-import { createPlayers } from "./players.js";
-
+import { createPlayers, getPlayerPiecesFinished } from "./players.js";
 import { rollDice } from "./dice.js";
 
 import {
     getLegalMoves,
     movePiece,
-    hasWon,
-    getNextPlayerIndex
+    hasWon
 } from "./rules.js";
 
 import {
@@ -15,319 +13,258 @@ import {
     renderTokens
 } from "./board.js";
 
-const rollButton = document.getElementById("roll-dice-btn");
-const newGameButton = document.getElementById("new-game-btn");
+const $ = id => document.getElementById(id);
 
-const diceNumber = document.getElementById("dice-number");
-const diceDisplay = document.getElementById("dice-display");
+const rollButton = $("roll-dice-btn");
+const newGameButton = $("new-game-btn");
+const playAgainButton = $("play-again-btn");
 
-const currentPlayerName = document.getElementById("current-player-name");
-const currentPlayerIndicator = document.getElementById("current-player-indicator");
-const gameMessage = document.getElementById("game-message");
+const diceDisplay = $("dice-display");
+const diceNumber = $("dice-number");
+const diceHint = $("dice-hint");
 
-const playersList = document.getElementById("players-list");
-const board = document.getElementById("game-board");
+const currentName = $("current-player-name");
+const currentIndicator = $("current-player-indicator");
+const message = $("game-message");
+
+const playersList = $("players-list");
+const board = $("game-board");
+
+const winnerOverlay = $("winner-overlay");
+const winnerName = $("winner-name");
 
 let players = [];
-let currentPlayerIndex = 0;
-let currentDice = null;
+let currentIndex = 0;
+let diceValue = null;
 let legalMoves = [];
-let awaitingMove = false;
-let gameOver = false;
+let waitingForPiece = false;
+let gameFinished = false;
+let turnId = 0;
 
 function currentPlayer() {
-    return players[currentPlayerIndex];
+    return players[currentIndex];
 }
 
-function updateMessage(message) {
-    gameMessage.textContent = message;
+function setMessage(text) {
+    message.textContent = text;
 }
 
-function updateDice(value) {
-    diceNumber.textContent = value ?? "?";
+function updateDice(value, animate = false) {
+    diceNumber.textContent = value === null ? "–" : String(value);
 
-    diceDisplay.classList.remove("rolling");
-
-    if (value === null) {
-        diceDisplay.setAttribute("aria-label", "Dice not rolled");
-    } else {
-        diceDisplay.setAttribute("aria-label", `Dice shows ${value}`);
+    if (animate) {
+        diceDisplay.classList.remove("rolling");
+        void diceDisplay.offsetWidth;
+        diceDisplay.classList.add("rolling");
     }
 }
 
-function updateCurrentPlayer() {
-    const player = currentPlayer();
-
-    currentPlayerName.textContent = player.name;
-
-    currentPlayerIndicator.className =
-        `player-indicator ${player.id}`;
-
-    renderPlayersList();
-}
-
-function renderPlayersList() {
+function updatePlayers() {
     playersList.innerHTML = "";
 
-    players.forEach((player, index) => {
-        const finished = player.pieces.filter(
-            piece => piece.finished
-        ).length;
-
+    for (let index = 0; index < players.length; index++) {
+        const player = players[index];
         const row = document.createElement("div");
 
         row.className = "player-row";
-
-        if (index === currentPlayerIndex && !gameOver) {
+        if (index === currentIndex && !gameFinished) {
             row.classList.add("active");
         }
 
         const left = document.createElement("div");
-        left.className = "player-row-left";
+        left.className = "player-left";
 
         const dot = document.createElement("span");
         dot.className = `player-dot ${player.id}`;
-        dot.style.background = player.color;
 
         const name = document.createElement("span");
-        name.className = "player-row-name";
+        name.className = "player-name";
         name.textContent = player.name;
 
-        const count = document.createElement("span");
-        count.className = "player-count";
-        count.textContent = `${finished}/4 finished`;
+        const progress = document.createElement("span");
+        progress.className = "player-progress";
+        progress.textContent = `${getPlayerPiecesFinished(player)}/4`;
 
         left.append(dot, name);
-        row.append(left, count);
-
+        row.append(left, progress);
         playersList.appendChild(row);
-    });
+    }
 }
 
-function refreshBoard() {
-    renderTokens(
-        players,
-        currentPlayer(),
-        legalMoves
-    );
+function updateTurnDisplay() {
+    const player = currentPlayer();
+
+    currentName.textContent = player.name;
+    currentIndicator.className = `player-indicator ${player.id}`;
+
+    updatePlayers();
 }
 
-function nextTurn() {
-    currentPlayerIndex = getNextPlayerIndex(
-        currentPlayerIndex,
-        players
-    );
+function render() {
+    renderTokens(players, legalMoves);
+    updatePlayers();
+}
 
-    currentDice = null;
+function advanceTurn() {
+    currentIndex = (currentIndex + 1) % players.length;
+
+    diceValue = null;
     legalMoves = [];
-    awaitingMove = false;
-
-    updateDice(null);
-    updateCurrentPlayer();
+    waitingForPiece = false;
 
     rollButton.disabled = false;
-    rollButton.textContent = "Roll Dice";
+    rollButton.textContent = "Roll dice";
 
-    updateMessage(`${currentPlayer().name}'s turn. Roll the dice.`);
+    updateDice(null);
+    updateTurnDisplay();
 
-    refreshBoard();
+    diceHint.textContent = "Roll a six to bring a piece out.";
+    setMessage(`${currentPlayer().name}'s turn. Roll the dice.`);
+    render();
 }
 
-function startNewGame() {
-    players = createPlayers();
+function startGame() {
+    turnId++;
 
-    currentPlayerIndex = 0;
-    currentDice = null;
+    players = createPlayers();
+    currentIndex = 0;
+    diceValue = null;
     legalMoves = [];
-    awaitingMove = false;
-    gameOver = false;
+    waitingForPiece = false;
+    gameFinished = false;
+
+    winnerOverlay.classList.add("hidden");
 
     renderBoard(players);
-
     updateDice(null);
-    updateCurrentPlayer();
+    updateTurnDisplay();
 
     rollButton.disabled = false;
-    rollButton.textContent = "Roll Dice";
+    rollButton.textContent = "Roll dice";
 
-    updateMessage("Red Player starts. Roll the dice.");
+    diceHint.textContent = "Roll a six to bring a piece out.";
+    setMessage("Red starts. Roll the dice.");
 
-    refreshBoard();
+    render();
 }
 
 function handleRoll() {
-    if (gameOver || awaitingMove) {
-        return;
-    }
+    if (gameFinished || waitingForPiece || rollButton.disabled) return;
 
     const player = currentPlayer();
 
-    currentDice = rollDice();
+    diceValue = rollDice();
+    updateDice(diceValue, true);
 
-    updateDice(currentDice);
-
-    legalMoves = getLegalMoves(
-        player,
-        currentDice
-    );
+    legalMoves = getLegalMoves(player, diceValue);
 
     if (legalMoves.length === 0) {
-        if (currentDice === 6) {
-            updateMessage(
-                "You rolled a six, but have no legal move. Roll again!"
-            );
-
-            rollButton.disabled = false;
-            rollButton.textContent = "Roll Again";
-
-            currentDice = null;
+        if (diceValue === 6) {
+            setMessage(`${player.name} rolled a six, but has no available move. Roll again.`);
+            diceHint.textContent = "You keep your turn after rolling a six.";
+            diceValue = null;
+            legalMoves = [];
             updateDice(6);
-
-            refreshBoard();
+            rollButton.disabled = false;
+            rollButton.textContent = "Roll again";
+            render();
             return;
         }
 
-        updateMessage(
-            `No legal moves for ${player.name}. Next player's turn.`
-        );
-
+        setMessage(`${player.name} has no legal move. Turn passes.`);
+        diceHint.textContent = "No piece can move with this roll.";
         rollButton.disabled = true;
 
-        refreshBoard();
-
+        const thisTurn = turnId;
         window.setTimeout(() => {
-            if (!gameOver && !awaitingMove) {
-                nextTurn();
-            }
-        }, 1100);
+            if (!gameFinished && turnId === thisTurn) advanceTurn();
+        }, 900);
 
         return;
     }
 
-    awaitingMove = true;
+    waitingForPiece = true;
     rollButton.disabled = true;
+    rollButton.textContent = "Select a piece";
 
-    rollButton.textContent = "Choose a Piece";
-
-    updateMessage(
-        `${player.name} rolled ${currentDice}. Select a highlighted piece.`
-    );
-
-    refreshBoard();
+    diceHint.textContent = "Select one of your highlighted pieces.";
+    setMessage(`${player.name} rolled ${diceValue}. Choose a piece.`);
+    render();
 }
 
-function handlePieceClick(pieceId) {
-    if (!awaitingMove || gameOver) {
-        return;
-    }
+function handlePieceSelection(pieceId) {
+    if (!waitingForPiece || gameFinished) return;
 
     const player = currentPlayer();
+    const piece = player.pieces.find(item => item.id === pieceId);
 
-    const piece = player.pieces.find(
-        item => item.id === pieceId
-    );
+    if (!piece || !legalMoves.some(item => item.id === pieceId)) return;
 
-    if (!piece) {
-        return;
-    }
+    const result = movePiece(players, player, piece, diceValue);
 
-    if (!legalMoves.some(item => item.id === pieceId)) {
-        return;
-    }
+    if (!result.success) return;
 
-    const result = movePiece(
-        players,
-        player,
-        piece,
-        currentDice
-    );
-
-    if (!result.success) {
-        return;
-    }
-
-    awaitingMove = false;
+    waitingForPiece = false;
     legalMoves = [];
 
     if (hasWon(player)) {
-        gameOver = true;
-
-        updateMessage(
-            `${player.name} wins! Congratulations!`
-        );
-
+        gameFinished = true;
         rollButton.disabled = true;
-        rollButton.textContent = "Game Over";
+        rollButton.textContent = "Game finished";
 
-        updateCurrentPlayer();
-        refreshBoard();
+        setMessage(`${player.name} has won NANTE!`);
+        winnerName.textContent = `${player.name} wins!`;
+        winnerOverlay.classList.remove("hidden");
 
+        updateTurnDisplay();
+        render();
         return;
     }
 
-    if (result.finished) {
-        updateMessage(
-            `${player.name} brought a piece home!`
-        );
+    let eventMessage = `${player.name} moved a piece.`;
+
+    if (result.enteredBoard) {
+        eventMessage = `${player.name} brought a piece onto the track.`;
     } else if (result.captured) {
-        updateMessage(
-            `${player.name} captured an opponent!`
-        );
-    } else if (result.enteredBoard) {
-        updateMessage(
-            `${player.name} brought a piece onto the board!`
-        );
-    } else {
-        updateMessage(
-            `${player.name} moved a piece.`
-        );
+        eventMessage = `${player.name} captured an opponent!`;
+    } else if (result.finished) {
+        eventMessage = `${player.name} reached the centre!`;
     }
 
-    const rolledSix = currentDice === 6;
+    const earnedExtraTurn = diceValue === 6 || result.captured;
 
-    currentDice = null;
+    diceValue = null;
     updateDice(null);
+    render();
 
-    if (rolledSix || result.captured) {
+    if (earnedExtraTurn) {
         rollButton.disabled = false;
-        rollButton.textContent = "Roll Again";
-
-        updateMessage(
-            rolledSix
-                ? `${player.name} rolled a six. Play again!`
-                : `${player.name} captured a piece. Play again!`
-        );
-
-        refreshBoard();
+        rollButton.textContent = "Roll again";
+        diceHint.textContent = "You earned another turn.";
+        setMessage(`${eventMessage} ${player.name} plays again.`);
         return;
     }
 
-    refreshBoard();
-
+    setMessage(eventMessage);
     rollButton.disabled = true;
 
+    const thisTurn = turnId;
+
     window.setTimeout(() => {
-        if (!gameOver) {
-            nextTurn();
-        }
-    }, 800);
+        if (!gameFinished && turnId === thisTurn) advanceTurn();
+    }, 750);
 }
 
-// Event listeners
-
 rollButton.addEventListener("click", handleRoll);
-
-newGameButton.addEventListener("click", startNewGame);
+newGameButton.addEventListener("click", startGame);
+playAgainButton.addEventListener("click", startGame);
 
 board.addEventListener("click", event => {
     const button = event.target.closest("[data-piece-id]");
+    if (!button || button.disabled) return;
 
-    if (!button) {
-        return;
-    }
-
-    handlePieceClick(button.dataset.pieceId);
+    handlePieceSelection(button.dataset.pieceId);
 });
 
-// Start the game.
-startNewGame();
+startGame();
+            
