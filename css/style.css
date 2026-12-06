@@ -195,3 +195,51 @@ footer {
         border-width: 2px;
     }
 }
+
+/* NANTE board layout corrections */
+
+.game-board {
+    position: relative;
+    isolation: isolate;
+}
+
+.home-base {
+    z-index: 5;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    margin: 7%;
+    border-radius: 12%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 12%;
+    padding: 13%;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px #0003;
+}
+
+.piece {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 5px #0006;
+}
+
+.cell.centre {
+    background: conic-gradient(
+        #f4c542 0deg 90deg,
+        #3478dc 90deg 180deg,
+        #25a968 180deg 270deg,
+        #e83d4f 270deg 360deg
+    );
+}
+
+.cell.centre span {
+    position: relative;
+    z-index: 2;
+}
