@@ -3,118 +3,333 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#171717">
+    <meta name="theme-color" content="#111315">
+
     <title>NANTE — Não Te Errites</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
-    <div class="app-shell">
+<div class="app-shell">
 
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-mark">N</div>
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-mark">N</div>
+
+            <div>
+                <strong>NANTE</strong>
+                <small>NÃO TE ERRITES</small>
+            </div>
+
+        </div>
+
+        <div class="brand-tag">
+            <span class="angola-black"></span>
+            <span class="angola-red"></span>
+            <span class="angola-gold"></span>
+            <span>FEITO EM ANGOLA</span>
+        </div>
+
+    </header>
+
+
+    <main class="layout">
+
+        <!-- BOARD -->
+
+        <section class="board-panel">
+
+            <div class="section-title">
+
                 <div>
-                    <h1>NANTE</h1>
-                    <span>NÃO TE ERRITES</span>
+                    <span class="eyebrow">
+                        A TUA MESA. AS TUAS REGRAS.
+                    </span>
+
+                    <h1>É hora de jogar.</h1>
                 </div>
+
+                <span class="player-count">
+                    4 JOGADORES · 12 PEÇAS
+                </span>
+
             </div>
 
-            <div class="angola-label">
-                <span class="flag-black"></span>
-                <span class="flag-red"></span>
-                <span class="flag-gold"></span>
-                <span>FEITO COM ORGULHO</span>
+
+            <div class="board-wrap">
+
+                <div id="game-board" class="game-board"></div>
+
             </div>
-        </header>
 
-        <main class="game-layout">
 
-            <section class="board-section">
+            <div class="board-legend">
 
-                <div class="section-heading">
+                <span>
+                    <b class="legend-dot safe"></b>
+                    Casa segura
+                </span>
+
+                <span>
+                    <b class="legend-dot finish"></b>
+                    Percurso final
+                </span>
+
+                <span>
+                    <b class="legend-dot base"></b>
+                    FICHA
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- GAME CONTROLS -->
+
+        <aside class="sidebar">
+
+
+            <!-- CURRENT PLAYER -->
+
+            <section class="turn-card">
+
+                <span class="eyebrow">
+                    VEZ DE JOGAR
+                </span>
+
+
+                <div class="current-player">
+
+                    <span
+                        id="current-player-marker"
+                        class="player-marker red">
+                    </span>
+
                     <div>
-                        <span class="eyebrow">O JOGO COMEÇA AQUI</span>
-                        <h2>É hora de jogar!</h2>
+
+                        <h2 id="current-player-name">
+                            Vermelho
+                        </h2>
+
+                        <p id="turn-message">
+                            Lança os dados.
+                        </p>
+
                     </div>
-                    <div class="round-label">4 JOGADORES</div>
+
                 </div>
 
-                <div class="board-frame">
-                    <div id="game-board" class="game-board"></div>
+
+                <!-- DICE -->
+
+                <div class="dice-row">
+
+                    <button
+                        class="die"
+                        id="die-one"
+                        aria-label="Primeiro dado">
+
+                        <span class="die-face">?</span>
+
+                    </button>
+
+
+                    <button
+                        class="die"
+                        id="die-two"
+                        aria-label="Segundo dado">
+
+                        <span class="die-face">?</span>
+
+                    </button>
+
+                </div>
+
+
+                <button
+                    id="roll-button"
+                    class="primary-button">
+
+                    <span>LANÇAR OS DADOS</span>
+
+                    <b>↗</b>
+
+                </button>
+
+
+                <p
+                    id="game-message"
+                    class="game-message">
+
+                    O primeiro seis de cada jogador coloca duas peças em jogo.
+
+                </p>
+
+
+                <div class="action-row">
+
+                    <button
+                        id="use-die-one"
+                        class="small-button"
+                        disabled>
+
+                        Usar dado 1
+
+                    </button>
+
+
+                    <button
+                        id="use-die-two"
+                        class="small-button"
+                        disabled>
+
+                        Usar dado 2
+
+                    </button>
+
+
+                    <button
+                        id="combine-dice"
+                        class="small-button"
+                        disabled>
+
+                        Juntar dados
+
+                    </button>
+
                 </div>
 
             </section>
 
-            <aside class="game-sidebar">
 
-                <section class="turn-card">
-                    <span class="eyebrow">VEZ DE JOGAR</span>
+            <!-- PLAYERS -->
 
-                    <div class="current-player">
-                        <div id="current-player-marker" class="player-marker red"></div>
-                        <div>
-                            <h2 id="current-player-name">Vermelho</h2>
-                            <p id="turn-message">Lança o dado!</p>
-                        </div>
-                    </div>
+            <section class="players-card">
 
-                    <button id="roll-button" class="roll-button">
-                        <span class="dice-icon" id="dice-face">⚄</span>
-                        <span id="roll-label">LANÇAR DADO</span>
-                    </button>
+                <div class="card-heading">
 
-                    <p id="game-message" class="game-message">
-                        Precisas de um 6 para sair da base.
-                    </p>
-                </section>
+                    <h3>JOGADORES</h3>
 
-                <section class="players-card">
-                    <div class="card-heading">
-                        <h3>JOGADORES</h3>
-                        <span>4 participantes</span>
-                    </div>
+                    <span>3 peças cada</span>
 
-                    <div id="players-list" class="players-list"></div>
-                </section>
+                </div>
 
-                <section class="rules-card">
-                    <h3>COMO JOGAR</h3>
-                    <ul>
-                        <li>Consegue um 6 para sair da base.</li>
-                        <li>Captura as peças dos adversários.</li>
-                        <li>As casas seguras protegem as peças.</li>
-                        <li>Chega ao centro com o número exacto.</li>
-                        <li>Três 6 consecutivos fazem perder a vez.</li>
-                    </ul>
-                </section>
 
-                <button id="new-game-button" class="new-game-button">
-                    NOVO JOGO
-                </button>
+                <div
+                    id="players-list"
+                    class="players-list">
+                </div>
 
-            </aside>
+            </section>
 
-        </main>
 
-        <footer class="footer">
-            <span>NANTE © 2026</span>
-            <span>ANGOLA <span class="footer-star">★</span></span>
-        </footer>
+            <!-- RULES -->
 
-    </div>
+            <section class="rules-card">
 
-    <div id="winner-overlay" class="winner-overlay hidden">
-        <div class="winner-card">
-            <div class="winner-trophy">🏆</div>
-            <span class="eyebrow">FIM DO JOGO</span>
-            <h2 id="winner-title">Vitória!</h2>
-            <p id="winner-message">Conseguiste!</p>
-            <button id="play-again-button">JOGAR NOVAMENTE</button>
+                <h3>REGRAS NANTE</h3>
+
+                <ul>
+
+                    <li>
+                        Dois dados: usa-os separados ou juntos.
+                    </li>
+
+                    <li>
+                        No primeiro seis, entram duas peças.
+                    </li>
+
+                    <li>
+                        F é uma casa segura.
+                    </li>
+
+                    <li>
+                        Cada casa F aceita no máximo duas peças.
+                    </li>
+
+                    <li>
+                        Capturar dá 20 casas de bónus.
+                    </li>
+
+                    <li>
+                        Escolhe qualquer peça activa para o bónus.
+                    </li>
+
+                    <li>
+                        Podes continuar a volta ou entrar no percurso final.
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+            <button
+                id="new-game-button"
+                class="reset-button">
+
+                NOVO JOGO
+
+            </button>
+
+        </aside>
+
+    </main>
+
+
+    <footer>
+
+        <span>NANTE © 2026</span>
+
+        <span>ANGOLA ★</span>
+
+    </footer>
+
+</div>
+
+
+<!-- PIECE SELECTION -->
+
+<div
+    id="choice-modal"
+    class="modal hidden">
+
+    <div class="modal-card">
+
+        <span class="eyebrow">
+            ESCOLHE A TUA JOGADA
+        </span>
+
+        <h2 id="choice-title">
+            Que peça queres mover?
+        </h2>
+
+        <div
+            id="piece-choices"
+            class="piece-choices">
         </div>
+
+        <button
+            id="cancel-choice"
+            class="reset-button">
+
+            CANCELAR
+
+        </button>
+
     </div>
 
-    <script type="module" src="js/game.js"></script>
+</div>
+
+
+<script type="module" src="js/game.js"></script>
 
 </body>
 </html>
