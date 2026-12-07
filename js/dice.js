@@ -1,16 +1,11 @@
 export function rollDice() {
 
-    const first = Math.floor(Math.random() * 6) + 1;
-
-    const second = Math.floor(Math.random() * 6) + 1;
-
     return [
-        first,
-        second
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
     ];
 
 }
-
 
 export function animateDice(elements, values) {
 
@@ -35,7 +30,7 @@ export function animateDice(elements, values) {
 
                     resolve();
 
-                }, 700);
+                }, 500);
 
             });
 
