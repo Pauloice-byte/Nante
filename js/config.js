@@ -11,78 +11,47 @@ export const ROMAN_NUMERALS = [
     "VI", "VII", "VIII", "IX"
 ];
 
-export const PLAYERS = [
-    {
-        id: "blue",
-        name: "Azul",
-        start: 0,
-        home: [0, 0]
-    },
-    {
-        id: "green",
-        name: "Verde",
-        start: 20,
-        home: [0, 18]
-    },
-    {
-        id: "yellow",
-        name: "Amarelo",
-        start: 40,
-        home: [18, 18]
-    },
-    {
-        id: "red",
-        name: "Vermelho",
-        start: 60,
-        home: [18, 0]
-    }
+export const SECTION_LABELS = [
+    "1", "2", "3", "4", "5",
+    "6", "7", "8", "9", "F",
+    "11", "12", "13", "14", "FICHA",
+    "16", "17", "18", "19", "F"
 ];
 
+export const PLAYERS = [
+    { id: "blue", name: "Azul", start: 0, home: [3, 3] },
+    { id: "green", name: "Verde", start: 20, home: [3, 15] },
+    { id: "yellow", name: "Amarelo", start: 40, home: [15, 15] },
+    { id: "red", name: "Vermelho", start: 60, home: [15, 3] }
+];
+
+// 80 unique positions, arranged clockwise.
+// Each side contains exactly 20 spaces.
 export const TRACK = [];
 
-function add(row, col) {
-    TRACK.push([row, col]);
-}
+for (let c = 0; c < 20; c++) TRACK.push([0, c]);
+for (let r = 0; r < 20; r++) TRACK.push([r, 20]);
+for (let c = 20; c > 0; c--) TRACK.push([20, c]);
+for (let r = 20; r > 0; r--) TRACK.push([r, 0]);
 
-// TOP ARM
-for (let c = 8; c <= 12; c++) add(0, c);
-for (let r = 1; r <= 7; r++) add(r, 12);
-add(8, 12);
-
-// RIGHT ARM
-for (let c = 13; c <= 20; c++) add(8, c);
-for (let r = 9; r <= 12; r++) add(r, 20);
-
-// LOWER-RIGHT TURN
-for (let c = 19; c >= 12; c--) add(12, c);
-
-// BOTTOM ARM
-for (let r = 13; r <= 20; r++) add(r, 12);
-for (let c = 11; c >= 8; c--) add(20, c);
-
-// LOWER-LEFT TURN
-for (let r = 19; r >= 12; r--) add(r, 8);
-
-// LEFT ARM
-for (let c = 7; c >= 0; c--) add(12, c);
-for (let r = 11; r >= 8; r--) add(r, 0);
-
-// UPPER-LEFT TURN
-for (let c = 1; c <= 8; c++) add(8, c);
-for (let r = 7; r >= 1; r--) add(r, 8);
-
-// TRACK VALIDATION
 if (TRACK.length !== TRACK_LENGTH) {
-    throw new Error(
-        `NANTE ERROR: The board must have ${TRACK_LENGTH} positions. Found ${TRACK.length}.`
-    );
+    throw new Error(`NANTE: Expected 80 spaces, found ${TRACK.length}.`);
 }
 
-if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== TRACK_LENGTH) {
-    throw new Error("NANTE ERROR: The circuit contains duplicate positions.");
+if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== 80) {
+    throw new Error("NANTE: Duplicate track positions.");
 }
 
-export const SAFE_INDICES = [0, 20, 40, 60];
+// F spaces are the safe spaces.
+// The FICHA spaces are at position 15 in each section.
+export const SAFE_INDICES = [
+    9, 19,
+    29, 39,
+    49, 59,
+    69, 79
+];
+
+export const FICHA_INDICES = [14, 34, 54, 74];
 
 export const FINISH_ENTRANCES = {
     blue: 0,
@@ -117,10 +86,16 @@ export const FINISH_LANES = {
     ]
 };
 
-// STARTING AREAS
 export const START_AREAS = {
     blue: [4, 4],
-    green: [4, 14],
-    yellow: [14, 14],
-    red: [14, 4]
+    green: [4, 16],
+    yellow: [16, 16],
+    red: [16, 4]
+};
+
+export const BASE_POSITIONS = {
+    blue: [[3, 3], [3, 5], [5, 4]],
+    green: [[3, 15], [3, 17], [5, 16]],
+    yellow: [[15, 15], [15, 17], [17, 16]],
+    red: [[15, 3], [15, 5], [17, 4]]
 };
