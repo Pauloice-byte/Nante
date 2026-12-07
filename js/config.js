@@ -63,6 +63,13 @@ for (let r = 11; r >= 8; r--) add(r, 0);
 for (let c = 1; c <= 8; c++) add(8, c);
 for (let r = 7; r >= 1; r--) add(r, 8);
 
+// ROTATE THE ENTIRE TRACK 3 SPACES CLOCKWISE
+const originalTrack = TRACK.splice(0, TRACK.length);
+
+TRACK.push(
+    ...originalTrack.slice(3),
+    ...originalTrack.slice(0, 3)
+);
 // TRACK VALIDATION
 if (TRACK.length !== TRACK_LENGTH) {
     throw new Error(
