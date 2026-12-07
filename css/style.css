@@ -1212,3 +1212,59 @@ button:disabled {
         border-width: 1px;
     }
 }
+/* CENTRAL FICHA */
+
+.board-center {
+    position: relative;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: 3px solid #d9ad4b;
+    border-radius: 12px;
+    background: radial-gradient(circle, #393126, #11151c);
+    color: #f5d88a;
+    font-size: clamp(10px, 1.2vw, 20px);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.centre-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    max-width: 90%;
+}
+
+/* TRACK LABELS */
+
+.cell-label {
+    font-size: clamp(7px, .8vw, 12px);
+    font-weight: 800;
+}
+
+/* FINISHING LANES */
+
+.board-cell.finish {
+    border: 1px solid #ffffff88;
+}
+
+.board-cell.finish.blue {
+    background: #174b96;
+}
+
+.board-cell.finish.green {
+    background: #126c49;
+}
+
+.board-cell.finish.yellow {
+    background: #a77b13;
+}
+
+.board-cell.finish.red {
+    background: #9f202c;
+}
