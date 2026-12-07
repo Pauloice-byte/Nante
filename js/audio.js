@@ -1,11 +1,7 @@
 const sounds = {
-
     roll: "assets/sounds/dice-roll.mp3",
-
     capture: "assets/sounds/capture.mp3"
-
 };
-
 
 export function playSound(name) {
 
