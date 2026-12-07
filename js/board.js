@@ -4,8 +4,7 @@ import {
     SAFE_INDICES,
     FINISH_LANES,
     ROMAN_NUMERALS,
-    PLAYERS,
-    START_AREAS
+    PLAYERS
 } from "./config.js";
 
 import { getPiecePosition } from "./rules.js";
@@ -13,10 +12,10 @@ import { getPiecePosition } from "./rules.js";
 const board = document.getElementById("game-board");
 
 const cells = new Map();
-const baseAreas = new Map();
-const homeAreas = new Map();
 
-const key = (row, col) => `${row},${col}`;
+function key(row, col) {
+    return `${row},${col}`;
+}
 
 function createCell(row, col) {
     const cell = document.createElement("div");
@@ -46,49 +45,11 @@ function isBoardPosition(row, col) {
     );
 }
 
-function createArea(player, type, position) {
-    const [row, col] = position;
-
-    const area = document.createElement("div");
-    area.className = `${type}-area ${player.id}`;
-
-    area.style.gridRow = `${row + 1} / span 3`;
-    area.style.gridColumn = `${col + 1} / span 3`;
-
-    const heading = document.createElement("strong");
-    heading.textContent = type === "base"
-        ? player.name.toUpperCase()
-        : "FICHA";
-
-    const slots = document.createElement("div");
-    slots.className = "area-slots";
-
-    for (let i = 0; i < 3; i++) {
-        const slot = document.createElement("div");
-        slot.className = "piece-slot";
-        slots.appendChild(slot);
-    }
-
-    area.append(heading, slots);
-    board.appendChild(area);
-
-    if (type === "base") {
-        baseAreas.set(player.id, slots);
-    } else {
-        homeAreas.set(player.id, slots);
-    }
-}
-
 export function renderBoard() {
-    if (!board) {
-        throw new Error("NANTE: elemento #game-board não encontrado.");
-    }
-
     board.innerHTML = "";
     cells.clear();
-    baseAreas.clear();
-    homeAreas.clear();
 
+    // Create the cross-shaped board.
     for (let row = 0; row < GRID_SIZE; row++) {
         for (let col = 0; col < GRID_SIZE; col++) {
             if (isBoardPosition(row, col)) {
@@ -97,116 +58,110 @@ export function renderBoard() {
         }
     }
 
-    // Main circuit.
+    // Number the circuit from 1 to 19.
+    // Each player's entrance F starts a new sequence.
     TRACK.forEach((position, index) => {
         const cell = cells.get(key(...position));
-
-        if (!cell) {
-            throw new Error(`NANTE: falta a casa ${index + 1}.`);
-        }
-
-        cell.classList.add("track");
-        cell.querySelector(".cell-label").textContent = index + 1;
-    });
-
-    // Safe F spaces.
-    SAFE_INDICES.forEach(index => {
-        const cell = cells.get(key(...TRACK[index]));
-
         if (!cell) return;
 
-        cell.classList.add("safe");
-        cell.querySelector(".cell-label").textContent = "F";
+        cell.classList.add("track");
+
+        const segmentPosition = index % 20;
+
+        if (SAFE_INDICES.includes(index)) {
+            cell.classList.add("safe");
+            cell.querySelector(".cell-label").textContent = "F";
+        } else {
+            cell.querySelector(".cell-label").textContent =
+                segmentPosition;
+        }
     });
 
-    // Finishing lanes.
+    // Roman numerals on all four finishing lanes.
     PLAYERS.forEach(player => {
         FINISH_LANES[player.id].forEach((position, index) => {
             const cell = cells.get(key(...position));
-
-            if (!cell) {
-                throw new Error(
-                    `NANTE: percurso final inválido para ${player.name}.`
-                );
-            }
+            if (!cell) return;
 
             cell.classList.add("finish", player.id);
+
             cell.querySelector(".cell-label").textContent =
                 ROMAN_NUMERALS[index];
         });
     });
 
-    // Centre.
+    // One central FICHA destination.
     const centre = document.createElement("div");
+
     centre.className = "board-center";
     centre.style.gridRow = "9 / span 5";
     centre.style.gridColumn = "9 / span 5";
 
     centre.innerHTML = `
-        <strong>NANTE</strong>
-        <small>NÃO TE ERRITES</small>
+        <strong>FICHA</strong>
+        <div class="centre-pieces"></div>
     `;
 
     board.appendChild(centre);
-
-    // Separate FICHA destinations and starting areas.
-    PLAYERS.forEach(player => {
-        createArea(player, "home", player.home);
-        createArea(player, "base", START_AREAS[player.id]);
-    });
-}
-
-function createPiece(player, piece) {
-    const token = document.createElement("button");
-
-    token.type = "button";
-    token.className = `piece ${player.id}`;
-    token.dataset.player = player.id;
-    token.dataset.piece = piece.id;
-
-    token.title = `${player.name} · Peça ${piece.id + 1}`;
-
-    return token;
 }
 
 export function renderTokens(players) {
-    board.querySelectorAll(".piece").forEach(piece => piece.remove());
-
-    board.querySelectorAll(".piece-slot").forEach(slot => {
-        slot.innerHTML = "";
+    board.querySelectorAll(".piece").forEach(token => {
+        token.remove();
     });
+
+    const centrePieces = board.querySelector(".centre-pieces");
+
+    if (centrePieces) {
+        centrePieces.innerHTML = "";
+    }
 
     players.forEach(player => {
         player.pieces.forEach(piece => {
-            const token = createPiece(player, piece);
+            const token = document.createElement("button");
 
+            token.type = "button";
+            token.className = `piece ${player.id}`;
+
+            token.dataset.player = player.id;
+            token.dataset.piece = piece.id;
+
+            token.title =
+                `${player.name} · Peça ${piece.id + 1}`;
+
+            // Finished pieces go to the single central FICHA.
             if (piece.finished) {
-                const slots = homeAreas.get(player.id);
-
-                if (slots?.children[piece.id]) {
-                    slots.children[piece.id].appendChild(token);
-                }
-
+                centrePieces?.appendChild(token);
                 return;
             }
 
+            // Pieces still in their starting areas.
             if (piece.progress < 0) {
-                const slots = baseAreas.get(player.id);
+                const basePosition = player.base[piece.id];
 
-                if (slots?.children[piece.id]) {
-                    slots.children[piece.id].appendChild(token);
+                if (!basePosition) return;
+
+                const baseCell = cells.get(key(...basePosition));
+
+                if (baseCell) {
+                    baseCell.querySelector(".piece-layer")
+                        .appendChild(token);
                 }
 
                 return;
             }
 
+            // Active pieces.
             const position = getPiecePosition(player, piece);
+
             if (!position) return;
 
             const cell = cells.get(key(...position));
-            if (!cell) return;
 
-            cell.querySelector(".piece-layer").appendChild(token);
+            if (cell) {
+                cell.querySelector(".piece-layer")
+                    .appendChild(token);
+            }
         });
     });
 }
