@@ -784,3 +784,138 @@ footer {
     }
 
 }
+/* NANTE BOARD VISIBILITY FIX */
+
+.game-board {
+    min-width: 0;
+    min-height: 0;
+    isolation: isolate;
+}
+
+.board-cell {
+    overflow: visible;
+}
+
+.board-cell .piece-layer {
+    pointer-events: none;
+}
+
+.piece {
+    display: block;
+    flex: 0 0 auto;
+    width: 76%;
+    height: 76%;
+    min-width: 7px;
+    min-height: 7px;
+    padding: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.base-area,
+.home-area {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    border: 2px solid #ffffff99;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+    font-size: clamp(6px, .8vw, 11px);
+    overflow: hidden;
+}
+
+.base-area.blue,
+.home-area.blue {
+    background: #174b96;
+}
+
+.base-area.green,
+.home-area.green {
+    background: #126c49;
+}
+
+.base-area.yellow,
+.home-area.yellow {
+    background: #a77b13;
+}
+
+.base-area.red,
+.home-area.red {
+    background: #9f202c;
+}
+
+.area-slots {
+    width: 80%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+}
+
+.piece-slot {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #0003;
+    border: 1px solid #ffffff66;
+}
+
+.piece-slot .piece {
+    width: 85%;
+    height: 85%;
+}
+
+.board-center {
+    pointer-events: none;
+}
+
+.die {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.die-face {
+    display: grid;
+    place-items: center;
+    min-width: 100%;
+    min-height: 100%;
+}
+
+button:disabled {
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .base-area,
+    .home-area {
+        border-width: 1px;
+        border-radius: 5px;
+        gap: 2px;
+    }
+
+    .area-slots {
+        width: 95%;
+        gap: 1px;
+    }
+
+    .piece-slot {
+        width: 14px;
+        height: 14px;
+    }
+
+    .piece {
+        min-width: 5px;
+        min-height: 5px;
+    }
+}
