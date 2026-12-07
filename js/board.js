@@ -1,246 +1,217 @@
 import {
+    GRID_SIZE,
     TRACK,
-    PLAYERS_CONFIG,
-    SAFE_SQUARES
+    SAFE_INDICES,
+    FINISH_LANES,
+    ROMAN_NUMERALS,
+    PLAYERS
 } from "./config.js";
+
+import {
+    getPiecePosition
+} from "./rules.js";
+
 
 const board = document.getElementById("game-board");
 
-const cellMap = new Map();
+const cells = new Map();
+
 
 function key(row, column) {
-    return `${row}-${column}`;
+
+    return `${row},${column}`;
+
 }
 
-function getHomeColor(row, column) {
-    if (row <= 5 && column <= 5) return "red";
-    if (row <= 5 && column >= 9) return "green";
-    if (row >= 9 && column >= 9) return "yellow";
-    if (row >= 9 && column <= 5) return "blue";
 
-    return null;
-}
+function createCell(row, column, className = "") {
 
-function getLaneColor(row, column) {
-    for (const player of PLAYERS_CONFIG) {
-        if (
-            player.lane.some(
-                ([r, c]) => r === row && c === column
-            )
-        ) {
-            return player.id;
-        }
-    }
-
-    return null;
-}
-
-function getStartColor(row, column) {
-    const startPositions = [
-        { row: 6, column: 1, color: "red" },
-        { row: 1, column: 8, color: "green" },
-        { row: 8, column: 13, color: "yellow" },
-        { row: 13, column: 6, color: "blue" }
-    ];
-
-    return startPositions.find(
-        position =>
-            position.row === row &&
-            position.column === column
-    )?.color || null;
-}
-
-function isTrackCell(row, column) {
-    return TRACK.some(
-        ([r, c]) => r === row && c === column
-    );
-}
-
-function createCell(row, column) {
     const cell = document.createElement("div");
 
-    cell.className = "cell";
-    cell.dataset.cell = key(row, column);
+    cell.className = `board-cell ${className}`;
 
-    const homeColor = getHomeColor(row, column);
-    const laneColor = getLaneColor(row, column);
-    const startColor = getStartColor(row, column);
+    cell.style.gridRow = row + 1;
 
-    if (homeColor) {
-        cell.classList.add(`home-${homeColor}`);
-    }
+    cell.style.gridColumn = column + 1;
 
-    if (laneColor) {
-        cell.classList.add(`lane-${laneColor}`);
-    }
+    const layer = document.createElement("div");
 
-    if (isTrackCell(row, column)) {
-        cell.classList.add("track");
-    }
+    layer.className = "piece-layer";
 
-    if (row >= 6 && row <= 8 && column >= 6 && column <= 8) {
-        cell.classList.add("centre");
-    }
+    cell.appendChild(layer);
 
-    if (row === 7 && column === 7) {
-        cell.classList.add("centre-core");
-    }
+    board.appendChild(cell);
 
-    if (startColor) {
-        cell.classList.add(`start-${startColor}`);
-    }
-
-    const trackIndex = TRACK.findIndex(
-        ([r, c]) => r === row && c === column
-    );
-
-    if (SAFE_SQUARES.includes(trackIndex)) {
-        cell.classList.add("safe");
-    }
-
-    const tokenLayer = document.createElement("div");
-    tokenLayer.className = "token-layer";
-
-    cell.appendChild(tokenLayer);
-
-    cellMap.set(key(row, column), cell);
+    cells.set(key(row, column), cell);
 
     return cell;
+
 }
 
-function createHomeSlots() {
-    PLAYERS_CONFIG.forEach(player => {
-        player.homeSlots.forEach(([row, column], index) => {
-            const cell = cellMap.get(key(row, column));
 
-            if (!cell) return;
+function isBoardPosition(row, column) {
 
-            const slot = document.createElement("div");
+    const verticalArm =
+        column >= 9 &&
+        column <= 11;
 
-            slot.className = "home-slot";
-            slot.dataset.homeSlot = `${player.id}-${index}`;
+    const horizontalArm =
+        row >= 9 &&
+        row <= 11;
 
-            cell.appendChild(slot);
-        });
-    });
+    return verticalArm || horizontalArm;
+
 }
+
 
 export function renderBoard() {
+
     board.innerHTML = "";
-    cellMap.clear();
 
-    for (let row = 0; row < 15; row++) {
-        for (let column = 0; column < 15; column++) {
-            board.appendChild(
-                createCell(row, column)
-            );
-        }
-    }
+    cells.clear();
 
-    createHomeSlots();
-}
 
-export function renderTokens(players) {
-    // Clear previous pieces, including pieces in their home slots.
-    board.querySelectorAll(".piece").forEach(piece => {
-        piece.remove();
-    });
+    for (let row = 0; row < GRID_SIZE; row++) {
 
-    const trackStacks = new Map();
+        for (let column = 0; column < GRID_SIZE; column++) {
 
-    players.forEach(player => {
-        player.pieces.forEach(piece => {
-            let coordinates;
+            if (isBoardPosition(row, column)) {
 
-            if (piece.finished) {
-                coordinates = [7, 7];
-            } else if (piece.progress === -1) {
-                const slot = board.querySelector(
-                    `[data-home-slot="${player.id}-${piece.id}"]`
-                );
+                createCell(row, column);
 
-                if (!slot) return;
-
-                slot.appendChild(
-                    createPieceElement(player, piece, false)
-                );
-
-                return;
-            } else if (piece.progress <= 52) {
-                const trackIndex =
-                    (player.startIndex + piece.progress) % TRACK.length;
-
-                coordinates = TRACK[trackIndex];
-            } else if (piece.progress >= 53 && piece.progress <= 58) {
-                coordinates = player.lane[piece.progress - 53];
             }
 
-            if (!coordinates) return;
+        }
 
-            const [row, column] = coordinates;
-            const cell = cellMap.get(key(row, column));
+    }
+
+
+    // Main circuit
+
+    TRACK.forEach((position, index) => {
+
+        const cell = cells.get(key(...position));
+
+        if (!cell) return;
+
+        cell.classList.add("track");
+
+        cell.textContent = index + 1;
+
+    });
+
+
+    // Safe spaces
+
+    SAFE_INDICES.forEach(index => {
+
+        const position = TRACK[index];
+
+        const cell = cells.get(key(...position));
+
+        if (!cell) return;
+
+        cell.classList.add("safe");
+
+        cell.textContent = "F";
+
+    });
+
+
+    // Finishing lanes
+
+    PLAYERS.forEach(player => {
+
+        FINISH_LANES[player.id].forEach((position, index) => {
+
+            const cell = cells.get(key(...position));
 
             if (!cell) return;
 
-            const stackKey = key(row, column);
-
-            if (!trackStacks.has(stackKey)) {
-                trackStacks.set(stackKey, []);
-            }
-
-            const stack = trackStacks.get(stackKey);
-
-            const pieceElement = createPieceElement(
-                player,
-                piece,
-                false
+            cell.classList.add(
+                "finish",
+                player.id
             );
 
-            stack.push(pieceElement);
-            cell.querySelector(".token-layer").appendChild(pieceElement);
+            cell.textContent = ROMAN_NUMERALS[index];
+
         });
+
     });
+
+
+    // Centre
+
+    const centre = document.createElement("div");
+
+    centre.className = "board-center";
+
+    centre.style.gridRow = "10 / span 3";
+
+    centre.style.gridColumn = "10 / span 3";
+
+    centre.innerHTML = `
+        <strong>NANTE</strong>
+        <small>NÃO TE ERRITES</small>
+    `;
+
+    board.appendChild(centre);
+
 }
 
-function createPieceElement(player, piece, selectable) {
-    const button = document.createElement("button");
 
-    button.type = "button";
-    button.className = `piece ${player.id}`;
+export function renderTokens(players) {
 
-    button.dataset.player = player.id;
-    button.dataset.piece = piece.id;
+    board.querySelectorAll(".piece").forEach(token => {
 
-    button.setAttribute(
-        "aria-label",
-        `${player.name}, peça ${piece.id + 1}`
-    );
+        token.remove();
 
-    if (selectable) {
-        button.classList.add("selectable");
-    }
+    });
 
-    return button;
+
+    players.forEach(player => {
+
+        player.pieces.forEach(piece => {
+
+            let position = getPiecePosition(
+                player,
+                piece
+            );
+
+
+            if (piece.progress < 0) {
+
+                position = player.base[piece.id];
+
+            }
+
+
+            if (!position) return;
+
+
+            const cell = cells.get(key(...position));
+
+            if (!cell) return;
+
+
+            const token = document.createElement("button");
+
+            token.type = "button";
+
+            token.className = `piece ${player.id}`;
+
+            token.dataset.player = player.id;
+
+            token.dataset.piece = piece.id;
+
+            token.title =
+                `${player.name} · Peça ${piece.id + 1}`;
+
+
+            cell.querySelector(".piece-layer").appendChild(token);
+
+        });
+
+    });
+
 }
-
-export function highlightLegalPieces(player, legalPieces) {
-    board.querySelectorAll(".piece").forEach(element => {
-        element.classList.remove("selectable");
-    });
-
-    legalPieces.forEach(piece => {
-        const element = board.querySelector(
-            `.piece[data-player="${player.id}"][data-piece="${piece.id}"]`
-        );
-
-        if (element) {
-            element.classList.add("selectable");
-        }
-    });
-}
-
-export function clearHighlights() {
-    board.querySelectorAll(".piece").forEach(element => {
-        element.classList.remove("selectable");
-    });
-    }
