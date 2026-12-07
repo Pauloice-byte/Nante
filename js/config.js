@@ -25,33 +25,49 @@ export const PLAYERS = [
     { id: "red", name: "Vermelho", start: 60, home: [15, 3] }
 ];
 
-// 80 unique positions, arranged clockwise.
-// Each side contains exactly 20 spaces.
-export const TRACK = [];
+/*
+ * Board geometry:
+ * Four arms arranged around the central opening.
+ *
+ * IMPORTANT:
+ * This coordinate map must be followed by the movement
+ * engine. Do not replace it with a square perimeter.
+ */
 
-for (let c = 0; c < 20; c++) TRACK.push([0, c]);
-for (let r = 0; r < 20; r++) TRACK.push([r, 20]);
-for (let c = 20; c > 0; c--) TRACK.push([20, c]);
-for (let r = 20; r > 0; r--) TRACK.push([r, 0]);
+export const TRACK = [
+    // BLUE SECTION
+    [0, 8], [1, 8], [2, 8], [3, 8], [4, 8],
+    [5, 8], [6, 8], [7, 8], [8, 8], [8, 9],
+    [8, 10], [8, 11], [8, 12], [7, 12], [6, 12],
+    [5, 12], [4, 12], [3, 12], [2, 12], [1, 12],
 
-if (TRACK.length !== TRACK_LENGTH) {
-    throw new Error(`NANTE: Expected 80 spaces, found ${TRACK.length}.`);
-}
+    // GREEN SECTION
+    [8, 13], [8, 14], [8, 15], [8, 16], [8, 17],
+    [8, 18], [8, 19], [8, 20], [9, 20], [10, 20],
+    [11, 20], [12, 20], [12, 19], [12, 18], [12, 17],
+    [12, 16], [12, 15], [12, 14], [12, 13], [12, 12],
 
-if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== 80) {
-    throw new Error("NANTE: Duplicate track positions.");
-}
+    // YELLOW SECTION
+    [13, 12], [14, 12], [15, 12], [16, 12], [17, 12],
+    [18, 12], [19, 12], [20, 12], [20, 11], [20, 10],
+    [20, 9], [20, 8], [19, 8], [18, 8], [17, 8],
+    [16, 8], [15, 8], [14, 8], [13, 8], [12, 8],
 
-// F spaces are the safe spaces.
-// The FICHA spaces are at position 15 in each section.
-export const SAFE_INDICES = [
-    9, 19,
-    29, 39,
-    49, 59,
-    69, 79
+    // RED SECTION
+    [12, 7], [12, 6], [12, 5], [12, 4], [12, 3],
+    [12, 2], [12, 1], [12, 0], [11, 0], [10, 0],
+    [9, 0], [8, 0], [8, 1], [8, 2], [8, 3],
+    [8, 4], [8, 5], [8, 6], [8, 7], [8, 8]
 ];
 
-export const FICHA_INDICES = [14, 34, 54, 74];
+export const SAFE_INDICES = [
+    9, 19, 29, 39,
+    49, 59, 69, 79
+];
+
+export const FICHA_INDICES = [
+    14, 34, 54, 74
+];
 
 export const FINISH_ENTRANCES = {
     blue: 0,
