@@ -1,11 +1,10 @@
 import {
     TRACK,
     SAFE_INDICES,
-    SAFE_CAPACITY,
+    FINISH_LANES,
     FINISH_STEPS,
-    FINISH_LANES
+    SAFE_CAPACITY
 } from "./config.js";
-
 
 export function getTrackIndex(player, progress) {
 
@@ -13,12 +12,11 @@ export function getTrackIndex(player, progress) {
 
 }
 
-
 export function getPiecePosition(player, piece) {
 
-    if (piece.progress < 0 || piece.finished) {
-        return null;
-    }
+    if (piece.progress < 0) return null;
+
+    if (piece.finished) return player.home;
 
     if (piece.progress >= TRACK.length) {
 
@@ -32,13 +30,11 @@ export function getPiecePosition(player, piece) {
 
 }
 
-
 export function isSafePosition(index) {
 
     return SAFE_INDICES.includes(index);
 
 }
-
 
 export function getPiecesOnSafeSpace(players, index) {
 
@@ -64,17 +60,24 @@ export function getPiecesOnSafeSpace(players, index) {
 
 }
 
-
-export function getLegalPieces(player, value) {
+export function getLegalPieces(
+    players,
+    player,
+    value
+) {
 
     return player.pieces.filter(piece => {
 
-        if (piece.finished) {
-            return false;
-        }
+        if (piece.finished) return false;
 
         if (piece.progress < 0) {
-            return value === 6;
+
+            return (
+                value === 6 &&
+                getPiecesOnSafeSpace(players, player.start) <
+                    SAFE_CAPACITY
+            );
+
         }
 
         const next = piece.progress + value;
@@ -84,7 +87,6 @@ export function getLegalPieces(player, value) {
     });
 
 }
-
 
 export function checkCapture(players, player, piece) {
 
@@ -97,17 +99,16 @@ export function checkCapture(players, player, piece) {
         return captured;
     }
 
-    const destination = getTrackIndex(player, piece.progress);
+    const destination = getTrackIndex(
+        player,
+        piece.progress
+    );
 
-    if (isSafePosition(destination)) {
-        return captured;
-    }
+    if (isSafePosition(destination)) return captured;
 
     players.forEach(opponent => {
 
-        if (opponent.id === player.id) {
-            return;
-        }
+        if (opponent.id === player.id) return;
 
         opponent.pieces.forEach(enemy => {
 
@@ -118,6 +119,8 @@ export function checkCapture(players, player, piece) {
             ) {
 
                 enemy.progress = -1;
+
+                enemy.finished = false;
 
                 captured.push(enemy);
 
@@ -131,44 +134,8 @@ export function checkCapture(players, player, piece) {
 
 }
 
-
-export function movePiece(player, piece, value) {
-
-    if (piece.finished) {
-        return false;
-    }
-
-    if (piece.progress < 0) {
-
-        if (value !== 6) {
-            return false;
-        }
-
-        piece.progress = 0;
-
-        return true;
-
-    }
-
-    const next = piece.progress + value;
-
-    if (next >= TRACK.length + FINISH_STEPS) {
-        return false;
-    }
-
-    piece.progress = next;
-
-    if (piece.progress === TRACK.length + FINISH_STEPS - 1) {
-        piece.finished = true;
-    }
-
-    return true;
-
-}
-
-
 export function hasPlayerWon(player) {
 
     return player.pieces.every(piece => piece.finished);
 
-}s
+}
