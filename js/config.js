@@ -26,49 +26,66 @@ export const PLAYERS = [
 ];
 
 /*
- * Board geometry:
- * Four arms arranged around the central opening.
- *
- * IMPORTANT:
- * This coordinate map must be followed by the movement
- * engine. Do not replace it with a square perimeter.
+ * NANTE TRACK
+ * 80 unique connected positions.
  */
 
-export const TRACK = [
-    // BLUE SECTION
-    [0, 8], [1, 8], [2, 8], [3, 8], [4, 8],
-    [5, 8], [6, 8], [7, 8], [8, 8], [8, 9],
-    [8, 10], [8, 11], [8, 12], [7, 12], [6, 12],
-    [5, 12], [4, 12], [3, 12], [2, 12], [1, 12],
+export const TRACK = [];
 
-    // GREEN SECTION
-    [8, 13], [8, 14], [8, 15], [8, 16], [8, 17],
-    [8, 18], [8, 19], [8, 20], [9, 20], [10, 20],
-    [11, 20], [12, 20], [12, 19], [12, 18], [12, 17],
-    [12, 16], [12, 15], [12, 14], [12, 13], [12, 12],
+function add(row, col) {
+    TRACK.push([row, col]);
+}
 
-    // YELLOW SECTION
-    [13, 12], [14, 12], [15, 12], [16, 12], [17, 12],
-    [18, 12], [19, 12], [20, 12], [20, 11], [20, 10],
-    [20, 9], [20, 8], [19, 8], [18, 8], [17, 8],
-    [16, 8], [15, 8], [14, 8], [13, 8], [12, 8],
+// BLUE SECTION
+for (let c = 8; c <= 12; c++) add(0, c);
+for (let r = 1; r <= 7; r++) add(r, 12);
+add(8, 12);
 
-    // RED SECTION
-    [12, 7], [12, 6], [12, 5], [12, 4], [12, 3],
-    [12, 2], [12, 1], [12, 0], [11, 0], [10, 0],
-    [9, 0], [8, 0], [8, 1], [8, 2], [8, 3],
-    [8, 4], [8, 5], [8, 6], [8, 7], [8, 8]
-];
+// GREEN SECTION
+for (let c = 13; c <= 20; c++) add(8, c);
+for (let r = 9; r <= 12; r++) add(r, 20);
+for (let c = 19; c >= 12; c--) add(12, c);
 
+// YELLOW SECTION
+for (let r = 13; r <= 20; r++) add(r, 12);
+for (let c = 11; c >= 8; c--) add(20, c);
+for (let r = 19; r >= 12; r--) add(r, 8);
+
+// RED SECTION
+for (let c = 7; c >= 0; c--) add(12, c);
+for (let r = 11; r >= 8; r--) add(r, 0);
+for (let c = 1; c <= 8; c++) add(8, c);
+for (let r = 7; r >= 1; r--) add(r, 8);
+
+// TRACK VALIDATION
+if (TRACK.length !== TRACK_LENGTH) {
+    throw new Error(
+        `NANTE: Expected ${TRACK_LENGTH} positions, found ${TRACK.length}.`
+    );
+}
+
+const uniqueTrackPositions = new Set(
+    TRACK.map(([row, col]) => `${row},${col}`)
+);
+
+if (uniqueTrackPositions.size !== TRACK_LENGTH) {
+    throw new Error("NANTE: Duplicate track coordinates.");
+}
+
+// SAFE SPACES
 export const SAFE_INDICES = [
-    9, 19, 29, 39,
-    49, 59, 69, 79
+    9, 19,
+    29, 39,
+    49, 59,
+    69, 79
 ];
 
+// FICHA SPACES
 export const FICHA_INDICES = [
     14, 34, 54, 74
 ];
 
+// FINISH ENTRANCES
 export const FINISH_ENTRANCES = {
     blue: 0,
     green: 20,
@@ -76,6 +93,7 @@ export const FINISH_ENTRANCES = {
     red: 60
 };
 
+// FINISHING LANES
 export const FINISH_LANES = {
     blue: [
         [1, 10], [2, 10], [3, 10],
@@ -102,6 +120,7 @@ export const FINISH_LANES = {
     ]
 };
 
+// STARTING AREAS
 export const START_AREAS = {
     blue: [4, 4],
     green: [4, 16],
@@ -109,9 +128,29 @@ export const START_AREAS = {
     red: [16, 4]
 };
 
+// THREE STARTING POSITIONS PER PLAYER
 export const BASE_POSITIONS = {
-    blue: [[3, 3], [3, 5], [5, 4]],
-    green: [[3, 15], [3, 17], [5, 16]],
-    yellow: [[15, 15], [15, 17], [17, 16]],
-    red: [[15, 3], [15, 5], [17, 4]]
+    blue: [
+        [3, 3],
+        [3, 5],
+        [5, 4]
+    ],
+
+    green: [
+        [3, 15],
+        [3, 17],
+        [5, 16]
+    ],
+
+    yellow: [
+        [15, 15],
+        [15, 17],
+        [17, 16]
+    ],
+
+    red: [
+        [15, 3],
+        [15, 5],
+        [17, 4]
+    ]
 };
