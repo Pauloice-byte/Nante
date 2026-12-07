@@ -20,21 +20,22 @@ function key(row, col) {
 }
 
 function make(tag, className, parent = board) {
-    const el = document.createElement(tag);
-    el.className = className;
+    const element = document.createElement(tag);
+    element.className = className;
 
-    if (parent) parent.appendChild(el);
+    if (parent) parent.appendChild(element);
 
-    return el;
+    return element;
 }
 
-function grid(el, row, col, rowSpan = 1, colSpan = 1) {
-    el.style.gridRow = `${row + 1} / span ${rowSpan}`;
-    el.style.gridColumn = `${col + 1} / span ${colSpan}`;
+function grid(element, row, col, rowSpan = 1, colSpan = 1) {
+    element.style.gridRow = `${row + 1} / span ${rowSpan}`;
+    element.style.gridColumn = `${col + 1} / span ${colSpan}`;
 }
 
 function createCell(row, col, className) {
     const cell = make("div", `board-cell ${className}`);
+
     grid(cell, row, col);
 
     const layer = make("div", "piece-layer", cell);
@@ -49,8 +50,8 @@ function createCell(row, col, className) {
 
 function createTrack() {
     TRACK.forEach(([row, col], index) => {
-        const sectionPosition = index % 20;
-        const label = SECTION_LABELS[sectionPosition];
+        const position = index % 20;
+        const label = SECTION_LABELS[position];
 
         let className = "track-cell";
 
@@ -65,15 +66,10 @@ function createTrack() {
         const cell = createCell(row, col, className);
 
         cell.dataset.index = index;
-        cell.dataset.section = Math.floor(index / 20);
         cell.dataset.label = label;
 
         const text = make("span", "track-label", cell);
         text.textContent = label;
-
-        if (FICHA_INDICES.includes(index)) {
-            text.textContent = "FICHA";
-        }
     });
 }
 
@@ -86,24 +82,28 @@ function createFinishLanes() {
                 `finish-cell finish-${playerId}`
             );
 
-            const numeral = make("span", "finish-label", cell);
-            numeral.textContent = ROMAN_NUMERALS[index];
+            const label = make("span", "finish-label", cell);
+            label.textContent = ROMAN_NUMERALS[index];
         });
     });
 }
 
 function createHomes() {
     PLAYERS.forEach(player => {
-        const home = make("section", `home-area home-${player.id}`);
+        const home = make(
+            "section",
+            `home-area home-${player.id}`
+        );
 
         const [row, col] = player.home;
+
         grid(home, row, col, 5, 5);
 
         const heading = make("div", "home-heading", home);
         heading.textContent = player.name.toUpperCase();
 
         const subtitle = make("div", "home-subtitle", home);
-        subtitle.textContent = "BASE";
+        subtitle.textContent = "FICHA";
 
         const slots = make("div", "home-slots", home);
 
@@ -145,12 +145,23 @@ export function renderBoard() {
         throw new Error("NANTE: #game-board was not found.");
     }
 
-    if (TRACK.length !== TRACK_LENGTH || TRACK_LENGTH !== 80) {
-        throw new Error("NANTE: The circuit must contain exactly 80 spaces.");
+    if (TRACK.length !== TRACK_LENGTH) {
+        throw new Error(
+            `NANTE: Expected ${TRACK_LENGTH} track spaces, found ${TRACK.length}.`
+        );
+    }
+
+    const unique = new Set(
+        TRACK.map(([row, col]) => key(row, col))
+    );
+
+    if (unique.size !== TRACK_LENGTH) {
+        throw new Error("NANTE: Duplicate track coordinates.");
     }
 
     board.innerHTML = "";
     board.className = "game-board";
+
     cells.clear();
 
     createTrack();
@@ -184,7 +195,9 @@ function createPiece(player, piece) {
 export function renderTokens(players) {
     if (!board) return;
 
-    board.querySelectorAll(".piece").forEach(piece => piece.remove());
+    board.querySelectorAll(".piece").forEach(piece => {
+        piece.remove();
+    });
 
     const centre = board.querySelector(".centre-pieces");
 
