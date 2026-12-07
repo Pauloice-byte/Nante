@@ -1,6 +1,7 @@
 export const GRID_SIZE = 21;
 export const PIECES_PER_PLAYER = 3;
 
+export const TRACK_LENGTH = 80;
 export const SAFE_CAPACITY = 2;
 export const CAPTURE_BONUS = 20;
 export const FINISH_STEPS = 9;
@@ -43,33 +44,43 @@ function add(row, col) {
     TRACK.push([row, col]);
 }
 
-// Top arm
+// TOP ARM
 for (let c = 8; c <= 12; c++) add(0, c);
 for (let r = 1; r <= 7; r++) add(r, 12);
+add(8, 12);
 
-// Right arm
+// RIGHT ARM
 for (let c = 13; c <= 20; c++) add(8, c);
 for (let r = 9; r <= 12; r++) add(r, 20);
 
-// Lower-right turn
-for (let c = 19; c >= 13; c--) add(12, c);
+// LOWER-RIGHT TURN
+for (let c = 19; c >= 12; c--) add(12, c);
 
-// Bottom arm
+// BOTTOM ARM
 for (let r = 13; r <= 20; r++) add(r, 12);
 for (let c = 11; c >= 8; c--) add(20, c);
 
-// Lower-left turn
-for (let r = 19; r >= 13; r--) add(r, 8);
+// LOWER-LEFT TURN
+for (let r = 19; r >= 12; r--) add(r, 8);
 
-// Left arm
+// LEFT ARM
 for (let c = 7; c >= 0; c--) add(12, c);
-for (let r = 11; r >= 9; r--) add(r, 0);
+for (let r = 11; r >= 8; r--) add(r, 0);
 
-// Upper-left turn
-for (let c = 1; c <= 7; c++) add(8, c);
+// UPPER-LEFT TURN
+for (let c = 1; c <= 8; c++) add(8, c);
 for (let r = 7; r >= 1; r--) add(r, 8);
 
-export const TRACK_LENGTH = TRACK.length;
+// TRACK VALIDATION
+if (TRACK.length !== TRACK_LENGTH) {
+    throw new Error(
+        `NANTE ERROR: The board must have ${TRACK_LENGTH} positions. Found ${TRACK.length}.`
+    );
+}
+
+if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== TRACK_LENGTH) {
+    throw new Error("NANTE ERROR: The circuit contains duplicate positions.");
+}
 
 export const SAFE_INDICES = [0, 20, 40, 60];
 
@@ -106,24 +117,10 @@ export const FINISH_LANES = {
     ]
 };
 
-// The four starting areas are separate from the FICHA destinations.
+// STARTING AREAS
 export const START_AREAS = {
     blue: [4, 4],
     green: [4, 14],
     yellow: [14, 14],
     red: [14, 4]
 };
-
-// Fail early if the board configuration is accidentally changed.
-if (TRACK_LENGTH !== 75) {
-    throw new Error(`NANTE: circuito inválido (${TRACK_LENGTH} casas).`);
-}
-
-if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== TRACK_LENGTH) {
-    throw new Error("NANTE: existem posições repetidas no circuito.");
-}
-if (TRACK.length !== 80) {
-    throw new Error(
-        `NANTE ERROR: The board must have 80 positions. Found ${TRACK.length}.`
-    );
-}
