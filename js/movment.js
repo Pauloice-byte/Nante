@@ -1,25 +1,73 @@
 import {
     TRACK,
+    SAFE_INDICES,
     SAFE_CAPACITY,
     CAPTURE_BONUS,
     FINISH_STEPS
 } from "./config.js";
 
-import {
-    getTrackIndex,
-    getPiecesOnSafeSpace,
-    checkCapture,
-    isSafePosition
-} from "./rules.js";
+import { getTrackIndex } from "./rules.js";
+
+function countOnSafeSquare(players, index) {
+    let count = 0;
+
+    players.forEach(player => {
+        player.pieces.forEach(piece => {
+            if (
+                piece.progress >= 0 &&
+                piece.progress < TRACK.length &&
+                getTrackIndex(player, piece.progress) === index
+            ) {
+                count++;
+            }
+        });
+    });
+
+    return count;
+}
+
+function capturePieces(players, player, piece) {
+    const captured = [];
+
+    if (
+        piece.progress < 0 ||
+        piece.progress >= TRACK.length
+    ) {
+        return captured;
+    }
+
+    const destination = getTrackIndex(player, piece.progress);
+
+    if (SAFE_INDICES.includes(destination)) {
+        return captured;
+    }
+
+    players.forEach(opponent => {
+        if (opponent.id === player.id) return;
+
+        opponent.pieces.forEach(enemy => {
+            if (
+                enemy.progress >= 0 &&
+                enemy.progress < TRACK.length &&
+                getTrackIndex(opponent, enemy.progress) === destination
+            ) {
+                enemy.progress = -1;
+                enemy.finished = false;
+                captured.push(enemy);
+            }
+        });
+    });
+
+    return captured;
+}
 
 export function executeMovement(
     players,
     player,
     piece,
     value,
-    choice = "auto"
+    route = "circuit"
 ) {
-
     const result = {
         moved: false,
         captured: [],
@@ -27,128 +75,101 @@ export function executeMovement(
         blocked: false
     };
 
-    if (piece.finished) return result;
+    if (!piece || piece.finished || value <= 0) {
+        result.blocked = true;
+        return result;
+    }
 
-    /*
-     * Leaving the base.
-     */
+    const oldProgress = piece.progress;
 
-    if (piece.progress < 0) {
-
-        if (value !== 6) return result;
-
-        if (
-            getPiecesOnSafeSpace(players, player.start) >=
-            SAFE_CAPACITY
-        ) {
-
+    // Enter the board from the starting area.
+    if (oldProgress < 0) {
+        if (value !== 6) {
             result.blocked = true;
             return result;
+        }
 
+        const startIndex = player.start;
+
+        if (
+            countOnSafeSquare(players, startIndex) >= SAFE_CAPACITY
+        ) {
+            result.blocked = true;
+            return result;
         }
 
         piece.progress = 0;
-
         result.moved = true;
-
         return result;
-
     }
 
-    const next = piece.progress + value;
+    // A piece already inside its finishing lane.
+    if (oldProgress >= TRACK.length) {
+        const next = oldProgress + value;
 
-    if (next >= TRACK.length + FINISH_STEPS) {
-
-        result.blocked = true;
-        return result;
-
-    }
-
-    /*
-     * Finishing decision.
-     *
-     * The player can choose to enter the finishing lane
-     * or continue around the main circuit.
-     */
-
-    let target = next;
-
-    if (choice === "circuit") {
-
-        target = next % TRACK.length;
-
-    }
-
-    if (choice === "finish") {
-
-        const laneProgress = next % TRACK.length;
-
-        target = TRACK.length + laneProgress;
-
-    }
-
-    /*
-     * Safe-space capacity.
-     */
-
-    if (target < TRACK.length) {
-
-        const destination = getTrackIndex(
-            player,
-            target
-        );
-
-        if (
-            isSafePosition(destination) &&
-            getPiecesOnSafeSpace(players, destination) >=
-                SAFE_CAPACITY
-        ) {
-
+        if (next > TRACK.length + FINISH_STEPS - 1) {
             result.blocked = true;
             return result;
-
         }
 
+        piece.progress = next;
+
+        if (next === TRACK.length + FINISH_STEPS - 1) {
+            piece.finished = true;
+        }
+
+        result.moved = true;
+        return result;
     }
 
-    piece.progress = target;
+    const total = oldProgress + value;
+
+    // Enter the finishing lane only when the player chooses it.
+    if (total >= TRACK.length && route === "finish") {
+        const laneProgress = total;
+
+        if (laneProgress > TRACK.length + FINISH_STEPS - 1) {
+            result.blocked = true;
+            return result;
+        }
+
+        piece.progress = laneProgress;
+
+        if (laneProgress === TRACK.length + FINISH_STEPS - 1) {
+            piece.finished = true;
+        }
+
+        result.moved = true;
+        return result;
+    }
+
+    // Otherwise continue around the main circuit.
+    const nextProgress = total % TRACK.length;
+    const destination = (player.start + nextProgress) % TRACK.length;
 
     if (
-        piece.progress ===
-        TRACK.length + FINISH_STEPS - 1
+        SAFE_INDICES.includes(destination) &&
+        countOnSafeSquare(players, destination) >= SAFE_CAPACITY
     ) {
-
-        piece.finished = true;
-
+        result.blocked = true;
+        return result;
     }
 
+    piece.progress = nextProgress;
     result.moved = true;
 
-    result.captured = checkCapture(
-        players,
-        player,
-        piece
-    );
-
-    result.bonus =
-        result.captured.length * CAPTURE_BONUS;
+    result.captured = capturePieces(players, player, piece);
+    result.bonus = result.captured.length * CAPTURE_BONUS;
 
     return result;
-
 }
 
-export function executeBonus(
-    players,
-    player,
-    piece
-) {
-
+export function executeBonus(players, player, piece) {
     return executeMovement(
         players,
         player,
         piece,
         CAPTURE_BONUS,
-        "auto"
+        "circuit"
     );
-
 }
