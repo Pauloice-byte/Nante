@@ -3,7 +3,6 @@ import {
     PIECES_PER_PLAYER
 } from "./config.js";
 
-
 export function createPlayers() {
 
     return PLAYERS.map(player => ({
@@ -14,7 +13,6 @@ export function createPlayers() {
 
         pieces: Array.from(
             { length: PIECES_PER_PLAYER },
-
             (_, index) => ({
 
                 id: index,
@@ -26,44 +24,34 @@ export function createPlayers() {
                 skin: "standard"
 
             })
-
         )
 
     }));
 
 }
 
-
 export function getActivePieces(player) {
 
     return player.pieces.filter(piece =>
-
         piece.progress >= 0 &&
         !piece.finished
-
     );
 
 }
-
 
 export function getPiecesInBase(player) {
 
     return player.pieces.filter(piece =>
-
         piece.progress < 0 &&
         !piece.finished
-
     );
 
 }
 
-
 export function getFinishedPieces(player) {
 
     return player.pieces.filter(piece =>
-
         piece.finished
-
     );
 
 }
