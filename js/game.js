@@ -1,3 +1,4 @@
+import { TRACK_LENGTH } from "./config.js";
 import { createPlayers } from "./players.js";
 
 import { rollDice, animateDice } from "./dice.js";
