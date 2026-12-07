@@ -1,26 +1,69 @@
-import { PLAYERS_CONFIG, PIECES_PER_PLAYER } from "./config.js";
+import {
+    PLAYERS,
+    PIECES_PER_PLAYER
+} from "./config.js";
+
 
 export function createPlayers() {
-    return PLAYERS_CONFIG.map(config => ({
-        ...config,
+
+    return PLAYERS.map(player => ({
+
+        ...player,
+
+        firstSixUsed: false,
 
         pieces: Array.from(
             { length: PIECES_PER_PLAYER },
+
             (_, index) => ({
+
                 id: index,
+
                 progress: -1,
-                finished: false
+
+                finished: false,
+
+                skin: "standard"
+
             })
+
         )
+
     }));
+
 }
+
+
+export function getActivePieces(player) {
+
+    return player.pieces.filter(piece =>
+
+        piece.progress >= 0 &&
+        !piece.finished
+
+    );
+
+}
+
+
+export function getPiecesInBase(player) {
+
+    return player.pieces.filter(piece =>
+
+        piece.progress < 0 &&
+        !piece.finished
+
+    );
+
+}
+
 
 export function getFinishedPieces(player) {
-    return player.pieces.filter(
-        piece => piece.finished
-    ).length;
-}
 
-export function getRemainingPieces(player) {
-    return PIECES_PER_PLAYER - getFinishedPieces(player);
+    return player.pieces.filter(piece =>
+
+        piece.finished
+
+    );
+
 }
