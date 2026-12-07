@@ -1,5 +1,5 @@
 import {
-    TRACK_LENGTH,
+    TRACK,
     SAFE_INDICES,
     SAFE_CAPACITY,
     CAPTURE_BONUS,
@@ -31,7 +31,9 @@ export function executeMovement(
         return result;
     }
 
-    // Leaving the starting area.
+    const length = TRACK.length;
+
+    // Leave starting area.
     if (piece.progress < 0) {
         if (value !== 6) {
             result.blocked = true;
@@ -39,7 +41,8 @@ export function executeMovement(
         }
 
         if (
-            getPiecesOnSafeSpace(players, player.start) >= SAFE_CAPACITY
+            getPiecesOnSafeSpace(players, player.start) >=
+            SAFE_CAPACITY
         ) {
             result.blocked = true;
             return result;
@@ -50,18 +53,18 @@ export function executeMovement(
         return result;
     }
 
-    // Already inside the finishing lane.
-    if (piece.progress >= TRACK_LENGTH) {
+    // Move inside finishing lane.
+    if (piece.progress >= length) {
         const next = piece.progress + value;
 
-        if (next > TRACK_LENGTH + FINISH_STEPS - 1) {
+        if (next > length + FINISH_STEPS - 1) {
             result.blocked = true;
             return result;
         }
 
         piece.progress = next;
 
-        if (next === TRACK_LENGTH + FINISH_STEPS - 1) {
+        if (next === length + FINISH_STEPS - 1) {
             piece.finished = true;
         }
 
@@ -71,16 +74,16 @@ export function executeMovement(
 
     const total = piece.progress + value;
 
-    // Enter the finishing lane only when selected.
-    if (route === "finish" && total >= TRACK_LENGTH) {
-        if (total > TRACK_LENGTH + FINISH_STEPS - 1) {
+    // Enter finishing lane when chosen.
+    if (route === "finish" && total >= length) {
+        if (total > length + FINISH_STEPS - 1) {
             result.blocked = true;
             return result;
         }
 
         piece.progress = total;
 
-        if (total === TRACK_LENGTH + FINISH_STEPS - 1) {
+        if (total === length + FINISH_STEPS - 1) {
             piece.finished = true;
         }
 
@@ -89,12 +92,14 @@ export function executeMovement(
     }
 
     // Continue around the circuit.
-    const nextProgress = total % TRACK_LENGTH;
-    const destination = (player.start + nextProgress) % TRACK_LENGTH;
+    const nextProgress = total % length;
+    const destination =
+        (player.start + nextProgress) % length;
 
     if (
         SAFE_INDICES.includes(destination) &&
-        getPiecesOnSafeSpace(players, destination) >= SAFE_CAPACITY
+        getPiecesOnSafeSpace(players, destination) >=
+        SAFE_CAPACITY
     ) {
         result.blocked = true;
         return result;
@@ -103,8 +108,14 @@ export function executeMovement(
     piece.progress = nextProgress;
     result.moved = true;
 
-    result.captured = checkCapture(players, player, piece);
-    result.bonus = result.captured.length * CAPTURE_BONUS;
+    result.captured = checkCapture(
+        players,
+        player,
+        piece
+    );
+
+    result.bonus =
+        result.captured.length * CAPTURE_BONUS;
 
     return result;
 }
