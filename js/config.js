@@ -122,3 +122,8 @@ if (TRACK_LENGTH !== 75) {
 if (new Set(TRACK.map(([r, c]) => `${r},${c}`)).size !== TRACK_LENGTH) {
     throw new Error("NANTE: existem posições repetidas no circuito.");
 }
+if (TRACK.length !== 80) {
+    throw new Error(
+        `NANTE ERROR: The board must have 80 positions. Found ${TRACK.length}.`
+    );
+}
