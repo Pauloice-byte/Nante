@@ -1,119 +1,174 @@
 import {
     TRACK,
-    SAFE_SQUARES,
-    FINISH_PROGRESS
+    SAFE_INDICES,
+    SAFE_CAPACITY,
+    FINISH_STEPS,
+    FINISH_LANES
 } from "./config.js";
 
+
 export function getTrackIndex(player, progress) {
-    if (progress < 0 || progress > 52) {
+
+    return (player.start + progress) % TRACK.length;
+
+}
+
+
+export function getPiecePosition(player, piece) {
+
+    if (piece.progress < 0 || piece.finished) {
         return null;
     }
 
-    return (player.startIndex + progress) % TRACK.length;
-}
+    if (piece.progress >= TRACK.length) {
 
-export function getCoordinates(player, progress) {
-    if (progress >= 0 && progress <= 52) {
-        return TRACK[getTrackIndex(player, progress)];
+        const laneIndex = piece.progress - TRACK.length;
+
+        return FINISH_LANES[player.id][laneIndex] || null;
+
     }
 
-    if (progress >= 53 && progress <= 58) {
-        return player.lane[progress - 53];
-    }
+    return TRACK[getTrackIndex(player, piece.progress)];
 
-    if (progress === FINISH_PROGRESS) {
-        return [7, 7];
-    }
-
-    return null;
 }
 
-export function isSafeSquare(trackIndex) {
-    return SAFE_SQUARES.includes(trackIndex);
+
+export function isSafePosition(index) {
+
+    return SAFE_INDICES.includes(index);
+
 }
 
-export function getLegalMoves(player, diceValue) {
-    return player.pieces.filter(piece => {
-        if (piece.finished) return false;
 
-        if (piece.progress === -1) {
-            return diceValue === 6;
-        }
+export function getPiecesOnSafeSpace(players, index) {
 
-        return piece.progress + diceValue <= FINISH_PROGRESS;
+    let count = 0;
+
+    players.forEach(player => {
+
+        player.pieces.forEach(piece => {
+
+            if (
+                piece.progress >= 0 &&
+                piece.progress < TRACK.length &&
+                getTrackIndex(player, piece.progress) === index
+            ) {
+                count++;
+            }
+
+        });
+
     });
+
+    return count;
+
 }
 
-export function movePiece(players, player, piece, diceValue) {
-    const result = {
-        captured: [],
-        finished: false,
-        moved: false
-    };
 
-    if (!piece || piece.finished) return result;
+export function getLegalPieces(player, value) {
 
-    if (piece.progress === -1) {
-        if (diceValue !== 6) return result;
+    return player.pieces.filter(piece => {
+
+        if (piece.finished) {
+            return false;
+        }
+
+        if (piece.progress < 0) {
+            return value === 6;
+        }
+
+        const next = piece.progress + value;
+
+        return next < TRACK.length + FINISH_STEPS;
+
+    });
+
+}
+
+
+export function checkCapture(players, player, piece) {
+
+    const captured = [];
+
+    if (
+        piece.progress < 0 ||
+        piece.progress >= TRACK.length
+    ) {
+        return captured;
+    }
+
+    const destination = getTrackIndex(player, piece.progress);
+
+    if (isSafePosition(destination)) {
+        return captured;
+    }
+
+    players.forEach(opponent => {
+
+        if (opponent.id === player.id) {
+            return;
+        }
+
+        opponent.pieces.forEach(enemy => {
+
+            if (
+                enemy.progress >= 0 &&
+                enemy.progress < TRACK.length &&
+                getTrackIndex(opponent, enemy.progress) === destination
+            ) {
+
+                enemy.progress = -1;
+
+                captured.push(enemy);
+
+            }
+
+        });
+
+    });
+
+    return captured;
+
+}
+
+
+export function movePiece(player, piece, value) {
+
+    if (piece.finished) {
+        return false;
+    }
+
+    if (piece.progress < 0) {
+
+        if (value !== 6) {
+            return false;
+        }
+
         piece.progress = 0;
-    } else {
-        const nextProgress = piece.progress + diceValue;
 
-        if (nextProgress > FINISH_PROGRESS) {
-            return result;
-        }
+        return true;
 
-        piece.progress = nextProgress;
     }
 
-    result.moved = true;
+    const next = piece.progress + value;
 
-    if (piece.progress === FINISH_PROGRESS) {
+    if (next >= TRACK.length + FINISH_STEPS) {
+        return false;
+    }
+
+    piece.progress = next;
+
+    if (piece.progress === TRACK.length + FINISH_STEPS - 1) {
         piece.finished = true;
-        result.finished = true;
-        return result;
     }
 
-    if (piece.progress <= 52) {
-        const landingIndex = getTrackIndex(
-            player,
-            piece.progress
-        );
+    return true;
 
-        if (!isSafeSquare(landingIndex)) {
-            players.forEach(opponent => {
-                if (opponent.id === player.id) return;
-
-                opponent.pieces.forEach(opponentPiece => {
-                    if (
-                        opponentPiece.progress < 0 ||
-                        opponentPiece.progress > 52
-                    ) {
-                        return;
-                    }
-
-                    const opponentIndex = getTrackIndex(
-                        opponent,
-                        opponentPiece.progress
-                    );
-
-                    if (opponentIndex === landingIndex) {
-                        opponentPiece.progress = -1;
-                        opponentPiece.finished = false;
-
-                        result.captured.push({
-                            player: opponent,
-                            piece: opponentPiece
-                        });
-                    }
-                });
-            });
-        }
-    }
-
-    return result;
 }
 
-export function hasWon(player) {
+
+export function hasPlayerWon(player) {
+
     return player.pieces.every(piece => piece.finished);
-}
+
+}s
