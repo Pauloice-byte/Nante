@@ -1,9 +1,7 @@
 import {
-    GRID_SIZE,
     TRACK,
     FINISH_LANES,
-    PLAYERS,
-    START_AREAS
+    PLAYERS
 } from "./config.js";
 
 import { getPiecePosition } from "./rules.js";
@@ -11,16 +9,16 @@ import { getPiecePosition } from "./rules.js";
 const board = document.getElementById("game-board");
 const cells = new Map();
 
-function key(row, column) {
-    return `${row},${column}`;
+function key(row, col) {
+    return `${row},${col}`;
 }
 
-function createCell(row, column) {
+function createPosition(row, col) {
     const cell = document.createElement("div");
 
     cell.className = "board-cell";
-    cell.style.gridRow = `${row + 1}`;
-    cell.style.gridColumn = `${column + 1}`;
+    cell.style.gridRow = String(row + 1);
+    cell.style.gridColumn = String(col + 1);
 
     const layer = document.createElement("div");
     layer.className = "piece-layer";
@@ -28,85 +26,80 @@ function createCell(row, column) {
     cell.appendChild(layer);
     board.appendChild(cell);
 
-    cells.set(key(row, column), cell);
-
+    cells.set(key(row, col), cell);
     return cell;
 }
 
 export function renderBoard() {
+    if (!board) {
+        throw new Error("NANTE: #game-board was not found.");
+    }
+
     board.innerHTML = "";
     cells.clear();
 
-    // Main circuit positions
-    TRACK.forEach(([row, column]) => {
-        createCell(row, column);
-    });
+    // Create invisible positioning cells across the image.
+    for (let row = 0; row < 21; row++) {
+        for (let col = 0; col < 21; col++) {
+            createPosition(row, col);
+        }
+    }
 
-    // Finishing lanes
-    PLAYERS.forEach(player => {
-        const lane = FINISH_LANES[player.id] || [];
-
-        lane.forEach(([row, column]) => {
-            if (!cells.has(key(row, column))) {
-                createCell(row, column);
-            }
-        });
-    });
-
-    // Starting areas
-    PLAYERS.forEach(player => {
-        const position = START_AREAS[player.id];
-
-        if (position && !cells.has(key(...position))) {
-            createCell(...position);
+    // The image already contains the track and finishing lanes.
+    // These checks ensure the movement coordinates exist.
+    TRACK.forEach(([row, col]) => {
+        if (!cells.has(key(row, col))) {
+            throw new Error(`NANTE: Invalid track position ${row},${col}`);
         }
     });
 
-    board.setAttribute("aria-label", "Tabuleiro NANTE");
+    Object.values(FINISH_LANES).flat().forEach(([row, col]) => {
+        if (!cells.has(key(row, col))) {
+            throw new Error(`NANTE: Invalid finishing position ${row},${col}`);
+        }
+    });
+
+    board.setAttribute("aria-label", "NANTE game board");
 }
 
 export function renderTokens(players) {
-    // Remove previous pieces
-    board.querySelectorAll(".piece").forEach(token => {
-        token.remove();
-    });
+    board.querySelectorAll(".piece").forEach(piece => piece.remove());
+
+    const centre = document.querySelector(".centre-pieces");
+
+    if (centre) centre.innerHTML = "";
 
     players.forEach(player => {
         player.pieces.forEach(piece => {
+            const token = document.createElement("button");
+
+            token.type = "button";
+            token.className = `piece ${player.id}`;
+            token.dataset.player = player.id;
+            token.dataset.piece = piece.id;
+
+            token.title = `${player.name} - Peça ${piece.id + 1}`;
+
+            if (piece.finished) {
+                if (centre) centre.appendChild(token);
+                return;
+            }
 
             let position;
 
-            if (piece.finished) {
-                // Finished pieces stay in the central destination.
-                position = null;
-            } else if (piece.progress < 0) {
-                // Pieces still in their starting area.
-                position = START_AREAS[player.id];
+            if (piece.progress < 0) {
+                position = player.base?.[piece.id];
             } else {
-                // Pieces currently moving around the board.
                 position = getPiecePosition(player, piece);
             }
 
             if (!position) return;
 
             const cell = cells.get(key(...position));
-            if (!cell) return;
 
-            const token = document.createElement("button");
-
-            token.type = "button";
-            token.className = `piece ${player.id}`;
-
-            token.dataset.player = player.id;
-            token.dataset.piece = piece.id;
-
-            token.title = `${player.name} · Peça ${piece.id + 1}`;
-            token.setAttribute(
-                "aria-label",
-                `${player.name}, peça ${piece.id + 1}`
-            );
-
-            cell.querySelector(".piece-layer").appendChild(token);
+            if (cell) {
+                cell.querySelector(".piece-layer").appendChild(token);
+            }
         });
     });
 }
