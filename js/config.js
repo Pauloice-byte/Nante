@@ -11,18 +11,24 @@ export const ROMAN_NUMERALS = [
     "VI", "VII", "VIII", "IX"
 ];
 
+// Each section follows the corrected sequence:
+// FICHA, 16, 17, 18, 19, F, 1-9, F, 11-14.
+
 export const SECTION_LABELS = [
+    "FICHA",
+    "16", "17", "18", "19",
+    "F",
     "1", "2", "3", "4", "5",
-    "6", "7", "8", "9", "F",
-    "11", "12", "13", "14", "FICHA",
-    "16", "17", "18", "19", "F"
+    "6", "7", "8", "9",
+    "F",
+    "11", "12", "13", "14"
 ];
 
 export const PLAYERS = [
-    { id: "blue", name: "Azul", start: 0, home: [3, 3] },
-    { id: "green", name: "Verde", start: 20, home: [3, 15] },
-    { id: "yellow", name: "Amarelo", start: 40, home: [15, 15] },
-    { id: "red", name: "Vermelho", start: 60, home: [15, 3] }
+    { id: "blue", name: "Azul", start: 5, home: [3, 3] },
+    { id: "green", name: "Verde", start: 25, home: [3, 15] },
+    { id: "yellow", name: "Amarelo", start: 45, home: [15, 15] },
+    { id: "red", name: "Vermelho", start: 65, home: [15, 3] }
 ];
 
 /*
@@ -74,23 +80,23 @@ if (uniqueTrackPositions.size !== TRACK_LENGTH) {
 
 // SAFE SPACES
 export const SAFE_INDICES = [
-    9, 19,
-    29, 39,
-    49, 59,
-    69, 79
+    5, 15,
+    25, 35,
+    45, 55,
+    65, 75
 ];
 
 // FICHA SPACES
 export const FICHA_INDICES = [
-    14, 34, 54, 74
+    0, 20, 40, 60
 ];
 
 // FINISH ENTRANCES
 export const FINISH_ENTRANCES = {
-    blue: 0,
-    green: 20,
-    yellow: 40,
-    red: 60
+    blue: 5,
+    green: 25,
+    yellow: 45,
+    red: 65
 };
 
 // FINISHING LANES
