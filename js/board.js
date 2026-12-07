@@ -11,18 +11,13 @@ import {
     getPiecePosition
 } from "./rules.js";
 
-
 const board = document.getElementById("game-board");
 
 const cells = new Map();
 
-
 function key(row, column) {
-
     return `${row},${column}`;
-
 }
-
 
 function createCell(row, column, className = "") {
 
@@ -33,6 +28,12 @@ function createCell(row, column, className = "") {
     cell.style.gridRow = row + 1;
 
     cell.style.gridColumn = column + 1;
+
+    const label = document.createElement("span");
+
+    label.className = "cell-label";
+
+    cell.appendChild(label);
 
     const layer = document.createElement("div");
 
@@ -48,21 +49,14 @@ function createCell(row, column, className = "") {
 
 }
 
-
 function isBoardPosition(row, column) {
 
-    const verticalArm =
-        column >= 9 &&
-        column <= 11;
-
-    const horizontalArm =
-        row >= 9 &&
-        row <= 11;
-
-    return verticalArm || horizontalArm;
+    return (
+        (column >= 8 && column <= 12) ||
+        (row >= 8 && row <= 12)
+    );
 
 }
-
 
 export function renderBoard() {
 
@@ -70,6 +64,9 @@ export function renderBoard() {
 
     cells.clear();
 
+    /*
+     * Board surface.
+     */
 
     for (let row = 0; row < GRID_SIZE; row++) {
 
@@ -85,8 +82,9 @@ export function renderBoard() {
 
     }
 
-
-    // Main circuit
+    /*
+     * Main circuit.
+     */
 
     TRACK.forEach((position, index) => {
 
@@ -96,12 +94,14 @@ export function renderBoard() {
 
         cell.classList.add("track");
 
-        cell.textContent = index + 1;
+        cell.querySelector(".cell-label").textContent =
+            index + 1;
 
     });
 
-
-    // Safe spaces
+    /*
+     * Safe spaces.
+     */
 
     SAFE_INDICES.forEach(index => {
 
@@ -113,12 +113,13 @@ export function renderBoard() {
 
         cell.classList.add("safe");
 
-        cell.textContent = "F";
+        cell.querySelector(".cell-label").textContent = "F";
 
     });
 
-
-    // Finishing lanes
+    /*
+     * Finishing lanes.
+     */
 
     PLAYERS.forEach(player => {
 
@@ -128,27 +129,26 @@ export function renderBoard() {
 
             if (!cell) return;
 
-            cell.classList.add(
-                "finish",
-                player.id
-            );
+            cell.classList.add("finish", player.id);
 
-            cell.textContent = ROMAN_NUMERALS[index];
+            cell.querySelector(".cell-label").textContent =
+                ROMAN_NUMERALS[index];
 
         });
 
     });
 
-
-    // Centre
+    /*
+     * Centre.
+     */
 
     const centre = document.createElement("div");
 
     centre.className = "board-center";
 
-    centre.style.gridRow = "10 / span 3";
+    centre.style.gridRow = "9 / span 5";
 
-    centre.style.gridColumn = "10 / span 3";
+    centre.style.gridColumn = "9 / span 5";
 
     centre.innerHTML = `
         <strong>NANTE</strong>
@@ -157,48 +157,59 @@ export function renderBoard() {
 
     board.appendChild(centre);
 
-}
+    /*
+     * FICHA destinations.
+     */
 
+    PLAYERS.forEach(player => {
+
+        const home = document.createElement("div");
+
+        home.className = `home-area ${player.id}`;
+
+        home.style.gridRow =
+            `${player.home[0] + 1} / span 3`;
+
+        home.style.gridColumn =
+            `${player.home[1] + 1} / span 3`;
+
+        home.innerHTML = `
+            <strong>FICHA</strong>
+            <small>${player.name.toUpperCase()}</small>
+        `;
+
+        board.appendChild(home);
+
+    });
+
+}
 
 export function renderTokens(players) {
 
     board.querySelectorAll(".piece").forEach(token => {
-
         token.remove();
-
     });
-
 
     players.forEach(player => {
 
         player.pieces.forEach(piece => {
 
-            let position = getPiecePosition(
-                player,
-                piece
-            );
-
-
-            if (piece.progress < 0) {
-
-                position = player.base[piece.id];
-
-            }
-
+            const position = piece.progress < 0
+                ? player.base[piece.id]
+                : getPiecePosition(player, piece);
 
             if (!position) return;
-
 
             const cell = cells.get(key(...position));
 
             if (!cell) return;
 
-
             const token = document.createElement("button");
 
             token.type = "button";
 
-            token.className = `piece ${player.id}`;
+            token.className =
+                `piece ${player.id}`;
 
             token.dataset.player = player.id;
 
@@ -206,7 +217,6 @@ export function renderTokens(players) {
 
             token.title =
                 `${player.name} · Peça ${piece.id + 1}`;
-
 
             cell.querySelector(".piece-layer").appendChild(token);
 
