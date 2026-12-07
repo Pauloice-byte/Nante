@@ -1186,3 +1186,336 @@ footer {
         border-width: 1px;
     }
 }
+/* =========================================
+   NANTE — BOARD DESIGN
+========================================= */
+
+.game-board {
+    position: relative;
+    display: grid;
+
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    grid-template-rows: repeat(21, minmax(0, 1fr));
+
+    width: min(100%, 760px);
+    aspect-ratio: 1;
+
+    margin: auto;
+    padding: 12px;
+    gap: 3px;
+
+    overflow: hidden;
+    isolation: isolate;
+
+    border: 5px solid #173b30;
+    border-radius: 22px;
+
+    background:
+        radial-gradient(circle at center, #39745a, #174534 75%);
+
+    box-shadow:
+        0 9px 0 #0c2b20,
+        0 18px 35px rgba(0, 0, 0, .35);
+}
+
+.board-cell {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 5px;
+}
+
+.track-cell {
+    background: linear-gradient(145deg, #fffef5, #ddd7c5);
+    border: 1px solid #a99f8a;
+
+    box-shadow:
+        inset 0 2px 2px white,
+        0 2px 2px rgba(0,0,0,.25);
+}
+
+.track-label {
+    font-size: clamp(6px, .85vw, 11px);
+    font-weight: 900;
+    color: #514b3e;
+    text-align: center;
+}
+
+.safe-cell {
+    background: linear-gradient(145deg, #fff2a9, #e9b844);
+    border: 2px solid #a87519;
+}
+
+.safe-cell .track-label {
+    color: #65430b;
+    font-size: clamp(9px, 1.2vw, 15px);
+}
+
+.ficha-cell {
+    background: linear-gradient(145deg, #fff0c6, #c98c36);
+    border: 2px solid #80501d;
+}
+
+.ficha-cell .track-label {
+    color: #57320e;
+    font-size: clamp(5px, .7vw, 9px);
+    font-weight: 1000;
+}
+
+/* FINISH LANES */
+
+.finish-cell {
+    border: 2px solid rgba(255,255,255,.85);
+    border-radius: 5px;
+
+    box-shadow:
+        inset 0 2px 3px rgba(255,255,255,.45),
+        0 2px 3px rgba(0,0,0,.25);
+}
+
+.finish-blue {
+    background: linear-gradient(145deg, #83d1ff, #1765ae);
+}
+
+.finish-green {
+    background: linear-gradient(145deg, #9af0a4, #168342);
+}
+
+.finish-yellow {
+    background: linear-gradient(145deg, #fff09a, #d49a15);
+}
+
+.finish-red {
+    background: linear-gradient(145deg, #ffa49a, #bd302c);
+}
+
+.finish-label {
+    color: white;
+    font-size: clamp(7px, 1vw, 12px);
+    font-weight: 1000;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+
+/* PLAYER BASES */
+
+.home-area {
+    z-index: 3;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+    padding: 6px;
+
+    border: 3px solid rgba(255,255,255,.85);
+    border-radius: 15px;
+
+    box-shadow:
+        inset 0 3px 8px rgba(255,255,255,.3),
+        inset 0 -5px 10px rgba(0,0,0,.2),
+        0 5px 12px rgba(0,0,0,.35);
+}
+
+.home-blue {
+    background: linear-gradient(145deg, #55baff, #07549a);
+}
+
+.home-green {
+    background: linear-gradient(145deg, #75e78e, #08733a);
+}
+
+.home-yellow {
+    background: linear-gradient(145deg, #ffe878, #c88b0b);
+}
+
+.home-red {
+    background: linear-gradient(145deg, #ff897d, #a91f27);
+}
+
+.home-heading {
+    color: white;
+    font-size: clamp(8px, 1.3vw, 15px);
+    font-weight: 1000;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 3px rgba(0,0,0,.4);
+}
+
+.home-subtitle {
+    color: rgba(255,255,255,.8);
+    font-size: clamp(6px, .75vw, 9px);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.home-slots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    margin-top: 5px;
+}
+
+.home-slot {
+    position: relative;
+
+    width: 29%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.85);
+
+    background: rgba(255,255,255,.2);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.2);
+}
+
+/* CENTRE */
+
+.board-centre {
+    z-index: 4;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    border: 3px solid #f8d98b;
+    border-radius: 12px;
+
+    background:
+        radial-gradient(circle, #fff2b8, #d6a53e 65%, #80551b);
+
+    box-shadow:
+        inset 0 0 0 3px rgba(255,255,255,.3),
+        0 4px 10px rgba(0,0,0,.4);
+}
+
+.centre-emblem {
+    color: #684314;
+    font-size: clamp(15px, 2.3vw, 28px);
+    font-weight: 1000;
+}
+
+.centre-title {
+    color: #50300c;
+    font-size: clamp(10px, 1.6vw, 19px);
+    font-weight: 1000;
+    letter-spacing: 2px;
+}
+
+.centre-subtitle {
+    color: #684517;
+    font-size: clamp(5px, .65vw, 8px);
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.centre-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+/* PIECES */
+
+.piece-layer {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
+    gap: 1px;
+    z-index: 5;
+
+    pointer-events: none;
+}
+
+.piece {
+    position: relative;
+
+    width: 76%;
+    max-width: 27px;
+    aspect-ratio: 1;
+
+    padding: 0;
+    border: 2px solid white;
+    border-radius: 50%;
+
+    pointer-events: auto;
+    cursor: pointer;
+
+    box-shadow:
+        inset 0 3px 4px rgba(255,255,255,.65),
+        inset 0 -4px 5px rgba(0,0,0,.3),
+        0 3px 4px rgba(0,0,0,.4);
+
+    transition: transform .15s ease;
+}
+
+.piece:hover {
+    transform: translateY(-3px) scale(1.12);
+}
+
+.piece.blue {
+    background: radial-gradient(circle at 30% 25%, #bceaff, #1682d5 55%, #064477);
+}
+
+.piece.green {
+    background: radial-gradient(circle at 30% 25%, #d2ffd6, #25a94d 55%, #075a2a);
+}
+
+.piece.yellow {
+    background: radial-gradient(circle at 30% 25%, #fffbd0, #edb927 55%, #94620b);
+}
+
+.piece.red {
+    background: radial-gradient(circle at 30% 25%, #ffd4cf, #e4443c 55%, #831b24);
+}
+
+.piece-shine {
+    position: absolute;
+    top: 13%;
+    left: 22%;
+    width: 30%;
+    height: 20%;
+    border-radius: 50%;
+    background: rgba(255,255,255,.8);
+    transform: rotate(-35deg);
+}
+
+@media (max-width: 600px) {
+    .game-board {
+        padding: 7px;
+        gap: 2px;
+        border-width: 3px;
+        border-radius: 13px;
+    }
+
+    .home-area {
+        padding: 3px;
+        gap: 2px;
+        border-width: 2px;
+        border-radius: 8px;
+    }
+
+    .home-slots {
+        gap: 2px;
+        margin-top: 2px;
+    }
+
+    .piece {
+        border-width: 1px;
+    }
+}
