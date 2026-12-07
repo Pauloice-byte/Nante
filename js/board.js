@@ -60,22 +60,26 @@ export function renderBoard() {
 
     // Number the circuit from 1 to 19.
     // Each player's entrance F starts a new sequence.
-    TRACK.forEach((position, index) => {
-        const cell = cells.get(key(...position));
-        if (!cell) return;
+   TRACK.forEach((position, index) => {
+    const cell = cells.get(key(...position));
 
-        cell.classList.add("track");
+    if (!cell) return;
 
-        const segmentPosition = index % 20;
+    cell.classList.add("track");
 
-        if (SAFE_INDICES.includes(index)) {
-            cell.classList.add("safe");
-            cell.querySelector(".cell-label").textContent = "F";
-        } else {
-            cell.querySelector(".cell-label").textContent =
-                segmentPosition;
-        }
-    });
+    const positionInSection = (index % 20) + 1;
+    const label = cell.querySelector(".cell-label");
+
+    if (positionInSection === 10 || positionInSection === 20) {
+        cell.classList.add("safe");
+        label.textContent = "F";
+    } else if (positionInSection === 15) {
+        cell.classList.add("ficha-square");
+        label.textContent = "FICHA";
+    } else {
+        label.textContent = positionInSection;
+    }
+});
 
     // Roman numerals on all four finishing lanes.
     PLAYERS.forEach(player => {
