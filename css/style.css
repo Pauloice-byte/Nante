@@ -2,15 +2,12 @@
     --bg: #090b10;
     --panel: #151c27;
     --panel-light: #202938;
-
     --gold: #e7b84b;
     --gold-light: #ffd978;
-
     --red: #e8414b;
     --green: #29b879;
     --blue: #3987e8;
     --yellow: #f4c542;
-
     --text: #f4f5f7;
     --muted: #9ba5b5;
 }
@@ -25,13 +22,8 @@ body {
     min-height: 100vh;
     font-family: "Segoe UI", Arial, sans-serif;
     color: var(--text);
-
     background:
-        radial-gradient(
-            circle at 50% 0,
-            rgba(231,184,75,.12),
-            transparent 40%
-        ),
+        radial-gradient(circle at 50% 0, rgba(231,184,75,.12), transparent 40%),
         linear-gradient(145deg,#10141d,#07090e);
 }
 
@@ -57,8 +49,6 @@ button:disabled {
     margin: auto;
     padding: 0 24px;
 }
-
-/* HEADER */
 
 .topbar {
     min-height: 82px;
@@ -126,7 +116,7 @@ button:disabled {
     margin-left: 8px;
 }
 
-/* MAIN */
+/* MAIN LAYOUT */
 
 .layout {
     display: grid;
@@ -165,77 +155,63 @@ button:disabled {
     width: 100%;
     padding: 14px;
     overflow: visible;
-
     border: 1px solid #e7b84b55;
     border-radius: 20px;
-
     background: linear-gradient(145deg,#282d35,#11151c);
-
     box-shadow: 0 25px 70px #0009;
 }
 
-/* BOARD */
-
 .game-board {
     position: relative;
-
     display: grid;
-
-    grid-template-columns: repeat(23, minmax(0, 1fr));
-    grid-template-rows: repeat(23, minmax(0, 1fr));
-
-    width: min(100%, 760px);
+    grid-template-columns: repeat(23,minmax(0,1fr));
+    grid-template-rows: repeat(23,minmax(0,1fr));
+    width: min(100%,760px);
     aspect-ratio: 1 / 1;
-
     margin: auto;
     gap: 2px;
     padding: 8px;
-
-overflow: visible;
+    overflow: visible;
     isolation: isolate;
-
     border-radius: 14px;
     border: 4px solid #173b30;
-
-    background:
-        radial-gradient(circle at center, #39745a, #174534 75%);
-
-    box-shadow:
-        0 9px 0 #0c2b20,
-        0 18px 35px rgba(0,0,0,.35);
+    background: radial-gradient(circle at center,#39745a,#174534 75%);
+    box-shadow: 0 9px 0 #0c2b20, 0 18px 35px rgba(0,0,0,.35);
 }
 
-/* CELLS */
+/* BOARD CELLS */
 
 .board-cell {
     position: relative;
     min-width: 0;
     min-height: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 .track-cell {
     background: linear-gradient(145deg,#fffef5,#ddd7c5);
     border: 1px solid #a99f8a;
-
-    box-shadow:
-        inset 0 2px 2px white,
-        0 2px 2px rgba(0,0,0,.25);
+    box-shadow: inset 0 2px 2px white,0 2px 2px rgba(0,0,0,.25);
 }
 
 .track-label {
-    font-size: clamp(5px,.85vw,11px);
-    font-weight: 900;
+    display: block;
+    max-width: 100%;
     color: #514b3e;
+    font-size: clamp(5px,.72vw,10px);
+    font-weight: 900;
+    line-height: 1;
     text-align: center;
+    white-space: nowrap;
 }
 
-/* SAFE SPACES */
+.label-rotated .track-label,
+.label-rotated .finish-label {
+    transform: rotate(90deg);
+}
 
 .safe-cell {
     background: linear-gradient(145deg,#fff2a9,#e9b844);
@@ -245,63 +221,31 @@ overflow: visible;
 
 .safe-cell .track-label {
     color: #65430b;
-    font-size: clamp(9px,1.2vw,15px);
+    font-size: clamp(7px,.9vw,12px);
     font-weight: 1000;
 }
 
-/* FICHA — THREE TIMES THE WIDTH/LENGTH OF A NORMAL SPACE */
-
-/* FICHA — ONE PLAYABLE SPACE, THREE PHYSICAL CELLS */
-
 .ficha-cell {
     z-index: 2;
-    position: relative;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 0;
-    min-height: 0;
-
-    background: linear-gradient(145deg, #fff0c6, #c98c36);
-
-    border: 3px solid #80501d;
-    border-radius: 8px;
-
-    box-shadow:
-        inset 0 2px 5px #ffffff80,
-        0 2px 4px #0005;
+    background: linear-gradient(145deg,#fff0c6,#c98c36);
+    border: 2px solid #80501d;
+    border-radius: 5px;
+    box-shadow: inset 0 2px 5px #ffffff80,0 2px 4px #0005;
 }
 
 .ficha-cell .track-label {
     color: #57320e;
-    font-size: clamp(10px, 1.2vw, 16px);
+    font-size: clamp(6px,.85vw,11px);
     font-weight: 1000;
-    letter-spacing: 1px;
-    white-space: nowrap;
+    letter-spacing: .2px;
 }
 
-/* Keep pieces a normal size inside FICHA */
-.ficha-cell .piece {
-    width: 25%;
-    max-width: 27px;
-}
-    color: #57320e;
-    font-size: clamp(9px, 1.2vw, 15px);
-    font-weight: 1000;
-    letter-spacing: 1px;
-    white-space: nowrap;
-}
-/* FINISH LANES */
+/* ROMAN-NUMERAL LANES */
 
 .finish-cell {
     border: 2px solid rgba(255,255,255,.85);
-    border-radius: 5px;
-
-    box-shadow:
-        inset 0 2px 3px rgba(255,255,255,.45),
-        0 2px 3px rgba(0,0,0,.25);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,.45),0 2px 3px rgba(0,0,0,.25);
 }
 
 .finish-blue {
@@ -322,27 +266,24 @@ overflow: visible;
 
 .finish-label {
     color: white;
-    font-size: clamp(7px,1vw,12px);
+    font-size: clamp(6px,.8vw,11px);
     font-weight: 1000;
+    line-height: 1;
     text-shadow: 0 1px 3px #0009;
 }
 
-/* STARTING AREAS */
+/* PLAYER BASES */
 
 .home-area {
     z-index: 3;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 4px;
     padding: 6px;
-
     border: 3px solid rgba(255,255,255,.85);
     border-radius: 15px;
-
     box-shadow:
         inset 0 3px 8px rgba(255,255,255,.3),
         inset 0 -5px 10px rgba(0,0,0,.2),
@@ -367,7 +308,7 @@ overflow: visible;
 
 .home-heading {
     color: white;
-    font-size: clamp(8px,1.3vw,15px);
+    font-size: clamp(8px,1.1vw,14px);
     font-weight: 1000;
     letter-spacing: 1px;
     text-shadow: 0 2px 3px #0006;
@@ -375,7 +316,7 @@ overflow: visible;
 
 .home-subtitle {
     color: #ffffffcc;
-    font-size: clamp(6px,.75vw,9px);
+    font-size: clamp(6px,.7vw,9px);
     font-weight: 900;
     letter-spacing: 2px;
 }
@@ -393,10 +334,8 @@ overflow: visible;
     position: relative;
     width: 29%;
     aspect-ratio: 1;
-
     border-radius: 50%;
     border: 2px dashed #ffffffd9;
-
     background: #ffffff33;
     box-shadow: inset 0 2px 5px #0004;
 }
@@ -405,49 +344,44 @@ overflow: visible;
 
 .board-centre {
     z-index: 4;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    border: 3px solid #f8d98b;
-    border-radius: 12px;
-
-    background:
-        radial-gradient(circle,#fff2b8,#d6a53e 65%,#80551b);
-
-    box-shadow:
-        inset 0 0 0 3px #ffffff4d,
-        0 4px 10px #0006;
+    overflow: visible;
+    border: 1px solid #f8d98b;
+    border-radius: 3px;
+    background: radial-gradient(circle,#fff2b8,#d6a53e 65%,#80551b);
+    box-shadow: inset 0 0 0 2px #ffffff4d,0 2px 5px #0006;
 }
 
 .centre-emblem {
     color: #684314;
-    font-size: clamp(15px,2.3vw,28px);
+    font-size: clamp(7px,1vw,13px);
     font-weight: 1000;
+    line-height: 1;
 }
 
 .centre-title {
     color: #50300c;
-    font-size: clamp(10px,1.6vw,19px);
+    font-size: clamp(4px,.55vw,7px);
     font-weight: 1000;
-    letter-spacing: 2px;
+    letter-spacing: .4px;
+    line-height: 1;
 }
 
 .centre-subtitle {
-    color: #684517;
-    font-size: clamp(5px,.65vw,8px);
-    font-weight: 900;
-    letter-spacing: 1px;
+    display: none;
 }
 
 .centre-pieces {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
 }
 
 /* PIECES */
@@ -455,37 +389,29 @@ overflow: visible;
 .piece-layer {
     position: absolute;
     inset: 0;
-
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-
     gap: 1px;
     z-index: 5;
-
     pointer-events: none;
 }
 
 .piece {
     position: relative;
-
     width: 76%;
     max-width: 27px;
     aspect-ratio: 1;
-
     padding: 0;
     border: 2px solid white;
     border-radius: 50%;
-
     pointer-events: auto;
     cursor: pointer;
-
     box-shadow:
         inset 0 3px 4px #ffffffa6,
         inset 0 -4px 5px #0005,
         0 3px 4px #0006;
-
     transition: transform .15s ease;
 }
 
@@ -569,8 +495,6 @@ overflow: visible;
     box-shadow: 0 12px 35px #0005;
 }
 
-/* CURRENT PLAYER */
-
 .current-player {
     display: flex;
     align-items: center;
@@ -584,10 +508,21 @@ overflow: visible;
     border-radius: 50%;
 }
 
-.player-marker.blue { background: var(--blue); }
-.player-marker.green { background: var(--green); }
-.player-marker.red { background: var(--red); }
-.player-marker.yellow { background: var(--yellow); }
+.player-marker.blue {
+    background: var(--blue);
+}
+
+.player-marker.green {
+    background: var(--green);
+}
+
+.player-marker.red {
+    background: var(--red);
+}
+
+.player-marker.yellow {
+    background: var(--yellow);
+}
 
 .current-player h2 {
     font-size: 20px;
@@ -598,8 +533,6 @@ overflow: visible;
     color: var(--muted);
     font-size: 12px;
 }
-
-/* DICE */
 
 .dice-row {
     display: flex;
@@ -634,13 +567,22 @@ overflow: visible;
 }
 
 @keyframes dice-roll {
-    0% { transform: rotate(0) scale(1); }
-    35% { transform: rotate(18deg) scale(1.12); }
-    70% { transform: rotate(-18deg) scale(.95); }
-    100% { transform: rotate(0) scale(1); }
-}
+    0% {
+        transform: rotate(0) scale(1);
+    }
 
-/* BUTTONS */
+    35% {
+        transform: rotate(18deg) scale(1.12);
+    }
+
+    70% {
+        transform: rotate(-18deg) scale(.95);
+    }
+
+    100% {
+        transform: rotate(0) scale(1);
+    }
+}
 
 .primary-button,
 .reset-button {
@@ -696,8 +638,6 @@ overflow: visible;
     background: #e7b84b18;
 }
 
-/* PLAYER LIST */
-
 .card-heading {
     display: flex;
     justify-content: space-between;
@@ -743,17 +683,26 @@ overflow: visible;
     border-radius: 50%;
 }
 
-.player-dot.blue { background: var(--blue); }
-.player-dot.green { background: var(--green); }
-.player-dot.red { background: var(--red); }
-.player-dot.yellow { background: var(--yellow); }
+.player-dot.blue {
+    background: var(--blue);
+}
+
+.player-dot.green {
+    background: var(--green);
+}
+
+.player-dot.red {
+    background: var(--red);
+}
+
+.player-dot.yellow {
+    background: var(--yellow);
+}
 
 .player-row b {
     margin-left: auto;
     color: var(--gold);
 }
-
-/* RULES */
 
 .rules-card ul {
     margin-top: 12px;
@@ -762,8 +711,6 @@ overflow: visible;
     font-size: 11px;
     line-height: 1.8;
 }
-
-/* RESET */
 
 .reset-button {
     justify-content: center;
@@ -912,6 +859,20 @@ footer {
     .rules-card {
         padding: 13px;
     }
+
+    .game-board {
+        gap: 1px;
+        padding: 5px;
+    }
+
+    .board-cell {
+        border-radius: 2px;
+    }
+
+    .ficha-cell,
+    .finish-cell {
+        border-width: 1px;
+    }
 }
 
 @media(max-width:420px) {
@@ -921,5 +882,13 @@ footer {
 
     .board-wrap {
         padding: 3px;
+    }
+
+    .track-label {
+        font-size: 4px;
+    }
+
+    .finish-label {
+        font-size: 5px;
     }
 }
