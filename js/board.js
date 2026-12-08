@@ -40,9 +40,13 @@ function createCell(row, col, className, rowSpan = 1, colSpan = 1) {
 
     const layer = make("div", "piece-layer", cell);
 
-    return { element: cell, layer };
-}
+    cells.set(key(row, col), {
+        element: cell,
+        layer
+    });
 
+    return cell;
+}
 function getTrackDirection(index) {
     const current = TRACK[index];
     const next = TRACK[(index + 1) % TRACK_LENGTH];
@@ -55,42 +59,51 @@ function getTrackDirection(index) {
 
 function createTrack() {
     TRACK.forEach(([row, col], index) => {
-        const sectionPosition = index % 20;
-        const label = SECTION_LABELS[sectionPosition];
+        const position = index % 20;
+        const label = SECTION_LABELS[position];
 
         const isFicha = FICHA_INDICES.includes(index);
         const isSafe = SAFE_INDICES.includes(index);
 
         let className = "track-cell";
 
-        if (isSafe) className += " safe-cell";
-        if (isFicha) className += " ficha-cell";
-
-        const cell = createCell(row, col, className);
-
-        cell.element.dataset.index = index;
-        cell.element.dataset.section = Math.floor(index / 20);
-        cell.element.dataset.label = label;
+        if (isSafe) {
+            className += " safe-cell";
+        }
 
         if (isFicha) {
-            cell.element.classList.add("large-ficha");
+            className += " ficha-cell";
+        }
 
-            const direction = getTrackDirection(index);
+        let rowSpan = 1;
+        let colSpan = 1;
 
-            if (direction.col !== 0) {
-                cell.element.dataset.direction = "horizontal";
+        if (isFicha) {
+            const next = TRACK[(index + 1) % TRACK_LENGTH];
+
+            const rowDirection = Math.sign(next[0] - row);
+            const colDirection = Math.sign(next[1] - col);
+
+            if (rowDirection !== 0) {
+                rowSpan = 3;
             } else {
-                cell.element.dataset.direction = "vertical";
+                colSpan = 3;
             }
         }
 
-        const text = make("span", "track-label", cell.element);
-        text.textContent = label;
+        const cell = createCell(
+            row,
+            col,
+            className,
+            rowSpan,
+            colSpan
+        );
 
-        cells.set(key(row, col), {
-            element: cell.element,
-            layer: cell.layer
-        });
+        cell.dataset.index = index;
+        cell.dataset.label = label;
+
+        const text = make("span", "track-label", cell);
+        text.textContent = label;
     });
 }
 
