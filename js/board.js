@@ -1,3 +1,4 @@
+
 import {
     TRACK,
     TRACK_LENGTH,
@@ -7,7 +8,8 @@ import {
     FICHA_INDICES,
     SECTION_LABELS,
     BASE_POSITIONS,
-    ROMAN_NUMERALS
+    ROMAN_NUMERALS,
+    GRID_SIZE
 } from "./config.js";
 
 import { getPiecePosition } from "./rules.js";
@@ -60,7 +62,67 @@ function getTrackDirection(index) {
     };
 }
 
-/* CREATE THE 80-SPACE CIRCUIT */
+/* TRACK VALIDATION */
+
+function validateBoard() {
+    if (TRACK.length !== 80 || TRACK_LENGTH !== 80) {
+        throw new Error("NANTE: Track must have exactly 80 positions.");
+    }
+
+    if (SECTION_LABELS.length !== 20) {
+        throw new Error("NANTE: Each player section needs 20 labels.");
+    }
+
+    if (FICHA_INDICES.length !== 4) {
+        throw new Error("NANTE: Four FICHA positions are required.");
+    }
+
+    if (SAFE_INDICES.length !== 8) {
+        throw new Error("NANTE: Eight safe positions are required.");
+    }
+
+    const uniquePositions = new Set(
+        TRACK.map(([row, col]) => key(row, col))
+    );
+
+    if (uniquePositions.size !== TRACK_LENGTH) {
+        throw new Error("NANTE: Duplicate track coordinates detected.");
+    }
+
+    TRACK.forEach(([row, col], index) => {
+        if (
+            !Number.isInteger(row) ||
+            !Number.isInteger(col) ||
+            row < 0 || row >= GRID_SIZE ||
+            col < 0 || col >= GRID_SIZE
+        ) {
+            throw new Error(
+                `NANTE: Track position ${index} is outside the board.`
+            );
+        }
+    });
+
+    Object.entries(FINISH_LANES).forEach(([playerId, lane]) => {
+        if (lane.length !== 9) {
+            throw new Error(
+                `NANTE: ${playerId} must have nine finishing positions.`
+            );
+        }
+
+        lane.forEach(([row, col]) => {
+            if (
+                row < 0 || row >= GRID_SIZE ||
+                col < 0 || col >= GRID_SIZE
+            ) {
+                throw new Error(
+                    `NANTE: Invalid finishing position for ${playerId}.`
+                );
+            }
+        });
+    });
+}
+
+/* 80-SPACE OUTER CIRCUIT */
 
 function createTrack() {
     TRACK.forEach(([row, col], index) => {
@@ -70,26 +132,26 @@ function createTrack() {
         const isFicha = FICHA_INDICES.includes(index);
         const isSafe = SAFE_INDICES.includes(index);
 
+        const direction = getTrackDirection(index);
+
         let className = "track-cell";
 
         if (isSafe) className += " safe-cell";
         if (isFicha) className += " ficha-cell";
 
-        let rowSpan = 1;
-        let colSpan = 1;
+        // Horizontal track sections have rotated labels.
+        if (direction.col !== 0) {
+            className += " label-rotated";
+        }
 
-        if (isFicha) {
-            const direction = getTrackDirection(index);
+        // FICHA is one logical position spanning three physical cells.
+        const rowSpan = isFicha && direction.row !== 0 ? 3 : 1;
+        const colSpan = isFicha && direction.col !== 0 ? 3 : 1;
 
-            if (direction.row !== 0) {
-                rowSpan = 3;
-            } else if (direction.col !== 0) {
-                colSpan = 3;
-            } else {
-                throw new Error(
-                    `NANTE: Invalid FICHA direction at index ${index}.`
-                );
-            }
+        if (isFicha && rowSpan === 1 && colSpan === 1) {
+            throw new Error(
+                `NANTE: Invalid FICHA direction at position ${index}.`
+            );
         }
 
         const cell = createCell(
@@ -108,16 +170,27 @@ function createTrack() {
     });
 }
 
-/* FINISHING LANES */
+/* ROMAN NUMERAL LANES */
 
 function createFinishLanes() {
     Object.entries(FINISH_LANES).forEach(([playerId, lane]) => {
         lane.forEach(([row, col], index) => {
+            const rotated =
+                playerId === "green" ||
+                playerId === "red";
+
+            const className = rotated
+                ? `finish-cell finish-${playerId} label-rotated`
+                : `finish-cell finish-${playerId}`;
+
             const cell = createCell(
                 row,
                 col,
-                `finish-cell finish-${playerId}`
+                className
             );
+
+            cell.dataset.player = playerId;
+            cell.dataset.finishIndex = index;
 
             const numeral = make("span", "finish-label", cell);
             numeral.textContent = ROMAN_NUMERALS[index];
@@ -125,7 +198,7 @@ function createFinishLanes() {
     });
 }
 
-/* STARTING AREAS */
+/* PLAYER HOME AREAS */
 
 function createHomes() {
     PLAYERS.forEach(player => {
@@ -162,12 +235,13 @@ function createHomes() {
     });
 }
 
-/* CENTRE */
+/* CENTRAL AREA */
 
 function createCentre() {
     const centre = make("div", "board-centre");
 
-    grid(centre, 9, 9, 3, 3);
+    // The centre is separate from all four Roman numeral lanes.
+    grid(centre, 10, 10, 3, 3);
 
     const emblem = make("div", "centre-emblem", centre);
     emblem.textContent = "N";
@@ -179,47 +253,6 @@ function createCentre() {
     subtitle.textContent = "NÃO TE ERRITES";
 
     make("div", "centre-pieces", centre);
-}
-
-/* VALIDATE CONFIGURATION */
-
-function validateBoard() {
-    if (TRACK.length !== 80 || TRACK_LENGTH !== 80) {
-        throw new Error("NANTE: The track must have exactly 80 positions.");
-    }
-
-    if (SECTION_LABELS.length !== 20) {
-        throw new Error("NANTE: Each section must have 20 labels.");
-    }
-
-    const uniquePositions = new Set(
-        TRACK.map(([row, col]) => key(row, col))
-    );
-
-    if (uniquePositions.size !== TRACK_LENGTH) {
-        throw new Error("NANTE: Duplicate track coordinates detected.");
-    }
-
-    if (FICHA_INDICES.length !== 4) {
-        throw new Error("NANTE: There must be four FICHA spaces.");
-    }
-
-    if (SAFE_INDICES.length !== 8) {
-        throw new Error("NANTE: There must be eight safe spaces.");
-    }
-
-    TRACK.forEach(([row, col], index) => {
-        if (
-            !Number.isInteger(row) ||
-            !Number.isInteger(col) ||
-            row < 0 || row >= 23 ||
-            col < 0 || col >= 23
-        ) {
-            throw new Error(
-                `NANTE: Track position ${index} is outside the 23x23 grid.`
-            );
-        }
-    });
 }
 
 /* RENDER BOARD */
