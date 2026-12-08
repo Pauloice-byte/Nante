@@ -108,7 +108,7 @@ export const FINISH_ENTRANCES = {
 // EXPAND EACH FICHA TO THREE PHYSICAL GRID CELLS
 // Each FICHA remains ONE logical movement position.
 
-const originalTrack = TRACK.map(([row, col]) => [row, col]);
+
 
 const fichaDirections = FICHA_INDICES.map(index => {
     const current = originalTrack[index];
