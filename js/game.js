@@ -1,7 +1,12 @@
-
 import { createPlayers } from "./players.js";
 
-import { rollDice, animateDice } from "./dice.js";
+import {
+    rollDice,
+    animateDice,
+    initializeDice,
+    setDiceValue,
+    resetDiceAnimation
+} from "./dice.js";
 
 import {
     getLegalPieces,
@@ -31,11 +36,14 @@ let usedDice = [false, false];
 let gameOver = false;
 let bonusQueue = 0;
 let pendingBonus = false;
+let isRolling = false;
 
 const diceElements = [
     $("die-one"),
     $("die-two")
 ];
+
+const boardElement = $("game-board");
 
 function currentPlayer() {
     return players[currentPlayerIndex];
@@ -50,6 +58,7 @@ function updateInterface() {
     const player = currentPlayer();
 
     $("current-player-name").textContent = player.name;
+
     $("current-player-marker").className =
         `player-marker ${player.id}`;
 
@@ -62,19 +71,33 @@ function updateInterface() {
     `).join("");
 
     $("roll-button").disabled =
-        diceValues !== null || gameOver || pendingBonus;
+        diceValues !== null ||
+        gameOver ||
+        pendingBonus ||
+        isRolling;
 
     $("use-die-one").disabled =
-        !diceValues || usedDice[0] || pendingBonus || gameOver;
+        !diceValues ||
+        usedDice[0] ||
+        pendingBonus ||
+        gameOver ||
+        isRolling;
 
     $("use-die-two").disabled =
-        !diceValues || usedDice[1] || pendingBonus || gameOver;
+        !diceValues ||
+        usedDice[1] ||
+        pendingBonus ||
+        gameOver ||
+        isRolling;
 
     $("combine-dice").disabled =
         !diceValues ||
         usedDice.some(Boolean) ||
         pendingBonus ||
-        gameOver;
+        gameOver ||
+        isRolling;
+
+    $("new-game-button").disabled = isRolling;
 }
 
 function render() {
@@ -249,14 +272,45 @@ function performMove(piece, value, dieIndex, combined, route) {
 }
 
 async function launchDice() {
-    if (diceValues !== null || gameOver || pendingBonus) return;
+    if (
+        diceValues !== null ||
+        gameOver ||
+        pendingBonus ||
+        isRolling
+    ) {
+        return;
+    }
 
-    $("roll-button").disabled = true;
+    isRolling = true;
+    message("Os dados estão a ser lançados...");
 
-    diceValues = rollDice();
     render();
 
-    await animateDice(diceElements, diceValues);
+    /* Decide the result before the animation begins. */
+    let result;
+
+    try {
+        result = rollDice();
+
+        await animateDice(
+            diceElements,
+            result,
+            boardElement
+        );
+    } catch (error) {
+        console.error("NANTE dice error:", error);
+
+        isRolling = false;
+        message("Não foi possível lançar os dados. Tenta novamente.");
+        render();
+        return;
+    }
+
+    diceValues = result;
+    isRolling = false;
+
+    setDiceValue(diceElements[0], diceValues[0]);
+    setDiceValue(diceElements[1], diceValues[1]);
 
     const player = currentPlayer();
 
@@ -292,7 +346,14 @@ async function launchDice() {
 }
 
 function useDie(index) {
-    if (!diceValues || usedDice[index] || gameOver) return;
+    if (
+        !diceValues ||
+        usedDice[index] ||
+        gameOver ||
+        isRolling
+    ) {
+        return;
+    }
 
     const value = diceValues[index];
 
@@ -336,7 +397,14 @@ function useDie(index) {
 }
 
 function combineDice() {
-    if (!diceValues || usedDice.some(Boolean) || gameOver) return;
+    if (
+        !diceValues ||
+        usedDice.some(Boolean) ||
+        gameOver ||
+        isRolling
+    ) {
+        return;
+    }
 
     const value = diceValues[0] + diceValues[1];
 
@@ -370,6 +438,10 @@ function combineDice() {
 }
 
 function newGame() {
+    if (isRolling) return;
+
+    resetDiceAnimation();
+
     players = createPlayers();
 
     currentPlayerIndex = 0;
@@ -381,7 +453,7 @@ function newGame() {
     bonusQueue = 0;
 
     diceElements.forEach(element => {
-        element.querySelector(".die-face").textContent = "?";
+        setDiceValue(element, null);
     });
 
     message(
@@ -391,7 +463,7 @@ function newGame() {
     render();
 }
 
-// Controls
+/* Controls */
 $("roll-button").addEventListener("click", launchDice);
 $("use-die-one").addEventListener("click", () => useDie(0));
 $("use-die-two").addEventListener("click", () => useDie(1));
@@ -401,6 +473,8 @@ $("new-game-button").addEventListener("click", newGame);
 $("cancel-choice").addEventListener("click", () => {
     $("choice-modal").classList.add("hidden");
 });
+
+initializeDice(diceElements);
 
 renderBoard();
 newGame();
