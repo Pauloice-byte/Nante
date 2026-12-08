@@ -1,4 +1,4 @@
-export const GRID_SIZE = 21;
+export const GRID_SIZE = 23;
 export const PIECES_PER_PLAYER = 3;
 
 export const TRACK_LENGTH = 80;
@@ -105,7 +105,40 @@ export const FINISH_ENTRANCES = {
     yellow: 45,
     red: 65
 };
+// EXPAND EACH FICHA TO THREE PHYSICAL GRID CELLS
+// Each FICHA remains ONE logical movement position.
 
+const originalTrack = TRACK.map(([row, col]) => [row, col]);
+
+const fichaDirections = FICHA_INDICES.map(index => {
+    const current = originalTrack[index];
+    const next = originalTrack[(index + 1) % TRACK_LENGTH];
+
+    return {
+        index,
+        row: Math.sign(next[0] - current[0]),
+        col: Math.sign(next[1] - current[1])
+    };
+});
+
+const expandedTrack = originalTrack.map(([row, col], index) => {
+    let rowOffset = 0;
+    let colOffset = 0;
+
+    fichaDirections.forEach(direction => {
+        if (index > direction.index) {
+            rowOffset += direction.row * 2;
+            colOffset += direction.col * 2;
+        }
+    });
+
+    return [
+        row + rowOffset,
+        col + colOffset
+    ];
+});
+
+TRACK.splice(0, TRACK.length, ...expandedTrack);
 // FINISHING LANES
 export const FINISH_LANES = {
     blue: [
