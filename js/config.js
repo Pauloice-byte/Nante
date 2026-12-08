@@ -11,9 +11,8 @@ export const ROMAN_NUMERALS = [
     "VI", "VII", "VIII", "IX"
 ];
 
-// Each section follows the corrected sequence:
-// FICHA, 16, 17, 18, 19, F, 1-9, F, 11-14.
-
+// One 20-position section, repeated four times around the board.
+// FICHA replaces 15. The two small F spaces replace 10 and 20.
 export const SECTION_LABELS = [
     "FICHA",
     "16", "17", "18", "19",
@@ -32,60 +31,36 @@ export const PLAYERS = [
 ];
 
 /*
- * NANTE TRACK
- * 80 unique connected positions.
+ * EXACT CROSSWORD.xlsx TRACK GEOMETRY
+ *
+ * The coordinates below are the 80 non-Roman-number cells from the Excel
+ * board, translated onto the 23x23 CSS grid. Every FICHA is one logical
+ * and one physical cell. No FICHA expansion or coordinate shifting occurs.
+ *
+ * The order starts at the top FICHA and follows the circuit clockwise.
  */
+export const TRACK = [
+    [1, 11], [1, 12], [2, 12], [3, 12], [4, 12],
+    [5, 12], [6, 12], [7, 12], [8, 12], [9, 12],
+    [10, 12], [10, 13], [10, 14], [10, 15], [10, 16],
+    [10, 17], [10, 18], [10, 19], [10, 20], [10, 21],
 
-export const TRACK = [];
+    [11, 21], [12, 21], [12, 20], [12, 19], [12, 18],
+    [12, 17], [12, 16], [12, 15], [12, 14], [12, 13],
+    [12, 12], [13, 12], [14, 12], [15, 12], [16, 12],
+    [17, 12], [18, 12], [19, 12], [20, 12], [21, 12],
 
-function add(row, col) {
-    TRACK.push([row, col]);
-}
+    [21, 11], [21, 10], [20, 10], [19, 10], [18, 10],
+    [17, 10], [16, 10], [15, 10], [14, 10], [13, 10],
+    [12, 10], [12, 9], [12, 8], [12, 7], [12, 6],
+    [12, 5], [12, 4], [12, 3], [12, 2], [12, 1],
 
-// BLUE SECTION
-for (let c = 8; c <= 12; c++) add(0, c);
-for (let r = 1; r <= 7; r++) add(r, 12);
-add(8, 12);
+    [11, 1], [10, 1], [10, 2], [10, 3], [10, 4],
+    [10, 5], [10, 6], [10, 7], [10, 8], [10, 9],
+    [10, 10], [9, 10], [8, 10], [7, 10], [6, 10],
+    [5, 10], [4, 10], [3, 10], [2, 10], [1, 10]
+];
 
-// GREEN SECTION
-for (let c = 13; c <= 20; c++) add(8, c);
-for (let r = 9; r <= 12; r++) add(r, 20);
-for (let c = 19; c >= 12; c--) add(12, c);
-
-// YELLOW SECTION
-for (let r = 13; r <= 20; r++) add(r, 12);
-for (let c = 11; c >= 8; c--) add(20, c);
-for (let r = 19; r >= 12; r--) add(r, 8);
-
-// RED SECTION
-for (let c = 7; c >= 0; c--) add(12, c);
-for (let r = 11; r >= 8; r--) add(r, 0);
-for (let c = 1; c <= 8; c++) add(8, c);
-for (let r = 7; r >= 1; r--) add(r, 8);
-
-// ROTATE THE ENTIRE TRACK 3 SPACES CLOCKWISE
-const originalTrack = TRACK.splice(0, TRACK.length);
-
-TRACK.push(
-    ...originalTrack.slice(3),
-    ...originalTrack.slice(0, 3)
-);
-// TRACK VALIDATION
-if (TRACK.length !== TRACK_LENGTH) {
-    throw new Error(
-        `NANTE: Expected ${TRACK_LENGTH} positions, found ${TRACK.length}.`
-    );
-}
-
-const uniqueTrackPositions = new Set(
-    TRACK.map(([row, col]) => `${row},${col}`)
-);
-
-if (uniqueTrackPositions.size !== TRACK_LENGTH) {
-    throw new Error("NANTE: Duplicate track coordinates.");
-}
-
-// SAFE SPACES
 export const SAFE_INDICES = [
     5, 15,
     25, 35,
@@ -93,80 +68,41 @@ export const SAFE_INDICES = [
     65, 75
 ];
 
-// FICHA SPACES
 export const FICHA_INDICES = [
     0, 20, 40, 60
 ];
 
-// FINISH ENTRANCES
 export const FINISH_ENTRANCES = {
     blue: 5,
     green: 25,
     yellow: 45,
     red: 65
 };
-// EXPAND EACH FICHA TO THREE PHYSICAL GRID CELLS
-// Each FICHA remains ONE logical movement position.
 
-
-
-const fichaDirections = FICHA_INDICES.map(index => {
-    const current = originalTrack[index];
-    const next = originalTrack[(index + 1) % TRACK_LENGTH];
-
-    return {
-        index,
-        row: Math.sign(next[0] - current[0]),
-        col: Math.sign(next[1] - current[1])
-    };
-});
-
-const expandedTrack = originalTrack.map(([row, col], index) => {
-    let rowOffset = 0;
-    let colOffset = 0;
-
-    fichaDirections.forEach(direction => {
-        if (index > direction.index) {
-            rowOffset += direction.row * 2;
-            colOffset += direction.col * 2;
-        }
-    });
-
-    return [
-        row + rowOffset,
-        col + colOffset
-    ];
-});
-
-TRACK.splice(0, TRACK.length, ...expandedTrack);
-// FINISHING LANES
+// Nine Roman-numeral squares on each inner lane, exactly as in Excel.
 export const FINISH_LANES = {
     blue: [
-        [1, 10], [2, 10], [3, 10],
-        [4, 10], [5, 10], [6, 10],
-        [7, 10], [8, 10], [9, 10]
+        [2, 11], [3, 11], [4, 11],
+        [5, 11], [6, 11], [7, 11],
+        [8, 11], [9, 11], [10, 11]
     ],
-
     green: [
-        [10, 19], [10, 18], [10, 17],
-        [10, 16], [10, 15], [10, 14],
-        [10, 13], [10, 12], [10, 11]
+        [11, 12], [11, 13], [11, 14],
+        [11, 15], [11, 16], [11, 17],
+        [11, 18], [11, 19], [11, 20]
     ],
-
     yellow: [
-        [19, 10], [18, 10], [17, 10],
-        [16, 10], [15, 10], [14, 10],
-        [13, 10], [12, 10], [11, 10]
+        [12, 11], [13, 11], [14, 11],
+        [15, 11], [16, 11], [17, 11],
+        [18, 11], [19, 11], [20, 11]
     ],
-
     red: [
-        [10, 1], [10, 2], [10, 3],
-        [10, 4], [10, 5], [10, 6],
-        [10, 7], [10, 8], [10, 9]
+        [11, 2], [11, 3], [11, 4],
+        [11, 5], [11, 6], [11, 7],
+        [11, 8], [11, 9], [11, 10]
     ]
 };
 
-// STARTING AREAS
 export const START_AREAS = {
     blue: [4, 4],
     green: [4, 16],
@@ -174,29 +110,18 @@ export const START_AREAS = {
     red: [16, 4]
 };
 
-// THREE STARTING POSITIONS PER PLAYER
 export const BASE_POSITIONS = {
-    blue: [
-        [3, 3],
-        [3, 5],
-        [5, 4]
-    ],
-
-    green: [
-        [3, 15],
-        [3, 17],
-        [5, 16]
-    ],
-
-    yellow: [
-        [15, 15],
-        [15, 17],
-        [17, 16]
-    ],
-
-    red: [
-        [15, 3],
-        [15, 5],
-        [17, 4]
-    ]
+    blue: [[3, 3], [3, 5], [5, 4]],
+    green: [[3, 15], [3, 17], [5, 16]],
+    yellow: [[15, 15], [15, 17], [17, 16]],
+    red: [[15, 3], [15, 5], [17, 4]]
 };
+
+// Fail early if the board geometry is accidentally changed or duplicated.
+if (TRACK.length !== TRACK_LENGTH) {
+    throw new Error(`NANTE: Expected ${TRACK_LENGTH} track cells, found ${TRACK.length}.`);
+}
+
+if (new Set(TRACK.map(([row, col]) => `${row},${col}`)).size !== TRACK_LENGTH) {
+    throw new Error("NANTE: Duplicate track coordinates detected.");
+}
