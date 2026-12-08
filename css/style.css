@@ -191,7 +191,7 @@ button:disabled {
     gap: 2px;
     padding: 8px;
 
-    overflow: hidden;
+overflow: visible;
     isolation: isolate;
 
     border-radius: 14px;
@@ -251,17 +251,23 @@ button:disabled {
 
 /* FICHA — THREE TIMES THE WIDTH/LENGTH OF A NORMAL SPACE */
 
+/* FICHA — ONE PLAYABLE SPACE, THREE PHYSICAL CELLS */
+
 .ficha-cell {
     z-index: 2;
+    position: relative;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    min-width: 0;
+    min-height: 0;
+
     background: linear-gradient(145deg, #fff0c6, #c98c36);
 
     border: 3px solid #80501d;
-    border-radius: 7px;
+    border-radius: 8px;
 
     box-shadow:
         inset 0 2px 5px #ffffff80,
@@ -269,6 +275,18 @@ button:disabled {
 }
 
 .ficha-cell .track-label {
+    color: #57320e;
+    font-size: clamp(10px, 1.2vw, 16px);
+    font-weight: 1000;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* Keep pieces a normal size inside FICHA */
+.ficha-cell .piece {
+    width: 25%;
+    max-width: 27px;
+}
     color: #57320e;
     font-size: clamp(9px, 1.2vw, 15px);
     font-weight: 1000;
