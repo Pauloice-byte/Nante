@@ -373,7 +373,7 @@ function animateOneDie(flightDie, value, boardRect, index) {
 export async function animateDice(elements, values, boardElement) {
 
     if (!Array.isArray(values) || values.length !== 2) {
-        throw new Error("NANTE: Two dice results are required.");
+        throw new Error("NANTE: Dois dados são necessários.");
     }
 
     const animations = elements.map((element, index) => {
@@ -390,35 +390,22 @@ export async function animateDice(elements, values, boardElement) {
         const spinY = 720 + secureRandomInt(4) * 360;
         const spinZ = 360 + secureRandomInt(4) * 360;
 
-        const baseAngles = {
-            1: [90, 0, 0],
-            2: [0, 0, 0],
-            3: [0, 0, -90],
-            4: [0, 0, 90],
-            5: [180, 0, 0],
-            6: [-90, 0, 0]
-        };
-
-        const [baseX, baseY, baseZ] = baseAngles[value];
+        const duration = 1200 + secureRandomInt(300);
 
         const finalOrientation =
-            `rotateX(${baseX + spinX}deg) ` +
-            `rotateY(${baseY + spinY}deg) ` +
-            `rotateZ(${baseZ + spinZ}deg)`;
+            orientationFor(value);
 
-        const duration = 1300 + secureRandomInt(350);
-
-        const cubeAnimation = cube.animate(
+        const spinAnimation = cube.animate(
             [
                 {
                     transform: "rotateX(0deg) rotateY(0deg) rotateZ(0deg)"
                 },
                 {
                     transform:
-                        `rotateX(${spinX * .45}deg) ` +
-                        `rotateY(${spinY * .45}deg) ` +
-                        `rotateZ(${spinZ * .45}deg)`,
-                    offset: .55
+                        `rotateX(${spinX}deg) ` +
+                        `rotateY(${spinY}deg) ` +
+                        `rotateZ(${spinZ}deg)`,
+                    offset: .65
                 },
                 {
                     transform: finalOrientation
@@ -434,9 +421,9 @@ export async function animateDice(elements, values, boardElement) {
         const bounceAnimation = element.animate(
             [
                 { transform: "translateY(0) scale(1)" },
-                { transform: "translateY(-18px) scale(1.08)", offset: .35 },
-                { transform: "translateY(2px) scale(.96)", offset: .68 },
-                { transform: "translateY(-5px) scale(1.02)", offset: .84 },
+                { transform: "translateY(-13px) scale(1.08)", offset: .35 },
+                { transform: "translateY(2px) scale(.96)", offset: .70 },
+                { transform: "translateY(-3px) scale(1.02)", offset: .85 },
                 { transform: "translateY(0) scale(1)" }
             ],
             {
@@ -446,10 +433,12 @@ export async function animateDice(elements, values, boardElement) {
         );
 
         return Promise.all([
-            cubeAnimation.finished,
+            spinAnimation.finished,
             bounceAnimation.finished
         ]).then(() => {
-            cube.style.transform = orientationFor(value);
+            cube.style.transform = finalOrientation;
+            element.style.transform = "none";
+            element.setAttribute("aria-label", `Dado: ${value}`);
         });
 
     });
