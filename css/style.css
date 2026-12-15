@@ -1134,57 +1134,65 @@ footer {
     letter-spacing: 1px;
 }
 
-/* GAME TABLE */
+/* =====================================================
+   NANTE — BOARD AND PLAYER CORNERS
+===================================================== */
 
 .game-table {
     display: grid;
 
     grid-template-columns:
-        minmax(110px, .75fr)
-        minmax(0, 3fr)
-        minmax(110px, .75fr);
+        minmax(115px, .18fr)
+        minmax(0, 1fr)
+        minmax(115px, .18fr);
 
     grid-template-rows:
-        auto minmax(0,1fr) auto;
+        minmax(110px, auto)
+        auto
+        minmax(110px, auto);
 
     grid-template-areas:
-        "blue board green"
-        "board board board"
-        "red board yellow";
+        "blue . green"
+        ". board ."
+        "red . yellow";
 
-    gap: 10px;
+    align-items: center;
+    justify-items: center;
 
-    padding: 20px;
+    gap: 12px;
 
-    border: 1px solid var(--luxury-border);
-    border-radius: 24px;
-
-    background:
-        radial-gradient(
-            ellipse at center,
-            #1d5944,
-            #0d3027 75%
-        );
-
-    box-shadow:
-        inset 0 0 0 1px #ffffff08,
-        0 25px 65px #0008;
+    /* Remove the second board-like surface */
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
-/* PLAYER STATIONS */
+
+/* PLAYER CORNERS */
 
 .player-station {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
+    width: 100%;
     min-width: 0;
-    padding: 11px;
 
-    border: 1px solid #ffffff15;
-    border-radius: 14px;
+    display: grid;
 
-    background: rgba(8,14,13,.78);
+    grid-template-columns: 42px 1fr;
+    grid-template-areas:
+        "avatar details"
+        "dice dice";
+
+    align-items: center;
+    gap: 9px;
+
+    padding: 12px;
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 15px;
+
+    background:
+        linear-gradient(145deg,#202a29,#101816);
 
     transition: .25s ease;
 }
@@ -1195,37 +1203,59 @@ footer {
 .player-yellow { grid-area: yellow; }
 
 .player-station.active {
-    border-color: var(--gold);
-    box-shadow: 0 0 22px #d6b36a25;
+    border-color: #d6b36a;
+
+    box-shadow:
+        0 0 0 1px #d6b36a55,
+        0 0 25px #d6b36a22;
 }
 
+
+/* AVATARS */
+
 .avatar {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
+    grid-area: avatar;
+
+    width: 42px;
+    height: 42px;
 
     display: grid;
     place-items: center;
 
     border-radius: 50%;
+    border: 2px solid #ffffff55;
 
     color: white;
-    font-weight: 800;
     font-size: 16px;
-
-    border: 2px solid #ffffff55;
-    background: linear-gradient(145deg,#59666a,#222a2e);
+    font-weight: 800;
 }
 
-.player-blue .avatar { background: linear-gradient(145deg,#55baff,#07549a); }
-.player-green .avatar { background: linear-gradient(145deg,#75e78e,#08733a); }
-.player-yellow .avatar { background: linear-gradient(145deg,#ffe878,#c88b0b); }
-.player-red .avatar { background: linear-gradient(145deg,#ff897d,#a91f27); }
+.player-blue .avatar {
+    background: linear-gradient(145deg,#55baff,#07549a);
+}
+
+.player-green .avatar {
+    background: linear-gradient(145deg,#75e78e,#08733a);
+}
+
+.player-yellow .avatar {
+    background: linear-gradient(145deg,#ffe878,#c88b0b);
+}
+
+.player-red .avatar {
+    background: linear-gradient(145deg,#ff897d,#a91f27);
+}
+
+
+/* PLAYER NAMES */
 
 .player-details {
+    grid-area: details;
+
     display: flex;
     flex-direction: column;
     gap: 4px;
+
     min-width: 0;
 }
 
@@ -1238,33 +1268,47 @@ footer {
     font-size: 10px;
 }
 
+
+/* DICE POSITION */
+
 .player-dice {
+    grid-area: dice;
+
     display: flex;
-    gap: 5px;
-    margin-left: auto;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+    margin-top: 5px;
 }
 
-/* BOARD */
+
+/* =====================================================
+   ACTUAL BOARD — SINGLE LARGE BOARD
+===================================================== */
 
 .board-wrap {
     grid-area: board;
+
     width: 100%;
-    padding: 15px;
+    min-width: 0;
 
-    border: 1px solid #d6b36a65;
-    border-radius: 20px;
+    padding: 0;
 
-    background: linear-gradient(145deg,#28312f,#111a18);
+    border: 0;
+    border-radius: 0;
 
-    box-shadow:
-        0 20px 45px #0008,
-        inset 0 1px 0 #ffffff20;
+    background: transparent;
+    box-shadow: none;
 }
 
 .game-board {
-    width: min(100%, 1100px);
+    width: 100%;
     max-width: none;
-    margin: auto;
+
+    aspect-ratio: 1 / 1;
+
+    margin: 0 auto;
 
     border: 5px solid #bd9954;
     border-radius: 12px;
@@ -1277,25 +1321,140 @@ footer {
         0 18px 35px #0007;
 }
 
-/* PLAYER DICE */
 
-.die {
-    width: 39px;
-    height: 39px;
+/* =====================================================
+   PREMIUM 3D DICE
+===================================================== */
 
-    border: 1px solid #d6d6d6;
-    border-radius: 9px;
+.player-dice .die {
+    position: relative;
 
-    background: linear-gradient(145deg,#fff,#d6d6d6);
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: transparent;
+    box-shadow: none;
+
+    perspective: 700px;
+    transform-style: preserve-3d;
+
+    overflow: visible;
+}
+
+.player-dice .die:disabled {
+    opacity: .35;
+    filter: grayscale(.35);
+}
+
+.player-dice .die:not(:disabled) {
+    cursor: pointer;
+}
+
+.die-cube {
+    --cube-size: 40px;
+
+    position: relative;
+
+    width: var(--cube-size);
+    height: var(--cube-size);
+
+    transform-style: preserve-3d;
+
+    filter:
+        drop-shadow(0 5px 4px #0009);
+
+    transition: transform .25s ease;
+}
+
+
+/* IVORY DICE FACES */
+
+.cube-face {
+    border: 1px solid #c9b98f;
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #fffef8 0%,
+            #eee6d4 52%,
+            #cfc2a8 100%
+        );
 
     box-shadow:
-        inset 0 2px 3px white,
-        0 4px 8px #0006;
+        inset 2px 2px 4px #ffffff,
+        inset -3px -3px 5px #a99b80,
+        0 1px 2px #0004;
 }
 
-.die:disabled {
-    opacity: .45;
+
+/* DICE GEOMETRY */
+
+.cube-front {
+    transform: translateZ(20px);
 }
+
+.cube-back {
+    transform: rotateY(180deg) translateZ(20px);
+}
+
+.cube-right {
+    transform: rotateY(90deg) translateZ(20px);
+}
+
+.cube-left {
+    transform: rotateY(-90deg) translateZ(20px);
+}
+
+.cube-top {
+    transform: rotateX(90deg) translateZ(20px);
+}
+
+.cube-bottom {
+    transform: rotateX(-90deg) translateZ(20px);
+}
+
+
+/* DARK, POLISHED PIPS */
+
+.pip {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            #777,
+            #171717 75%
+        );
+
+    box-shadow:
+        inset 0 1px 2px #000,
+        0 1px 1px #fff;
+}
+
+
+/* ACTIVE PLAYER DICE */
+
+.player-station.active .die:not(:disabled) {
+    filter: drop-shadow(0 0 7px #d6b36a55);
+}
+
+.player-station.active .die:not(:disabled):hover {
+    transform: translateY(-3px);
+}
+
 
 /* CONTROLS */
 
