@@ -38,10 +38,29 @@ let bonusQueue = 0;
 let pendingBonus = false;
 let isRolling = false;
 
-const diceElements = [
-    $("die-one"),
-    $("die-two")
-];
+const playerDice = {
+    blue: [
+        $("die-blue-one"),
+        $("die-blue-two")
+    ],
+
+    green: [
+        $("die-green-one"),
+        $("die-green-two")
+    ],
+
+    red: [
+        $("die-red-one"),
+        $("die-red-two")
+    ],
+
+    yellow: [
+        $("die-yellow-one"),
+        $("die-yellow-two")
+    ]
+};
+
+let diceElements = playerDice.blue;
 
 const boardElement = $("game-board");
 
@@ -56,6 +75,19 @@ function message(text) {
 
 function updateInterface() {
     const player = currentPlayer();
+
+    diceElements = playerDice[player.id];
+
+document.querySelectorAll(".player-station").forEach(station => {
+    station.classList.toggle(
+        "active",
+        station.dataset.player === player.id
+    );
+
+    station.querySelectorAll(".die").forEach(die => {
+        die.disabled = station.dataset.player !== player.id;
+    });
+});
 
     $("current-player-name").textContent = player.name;
 
@@ -452,9 +484,11 @@ function newGame() {
     pendingBonus = false;
     bonusQueue = 0;
 
-    diceElements.forEach(element => {
+   Object.values(playerDice).forEach(dice => {
+    dice.forEach(element => {
         setDiceValue(element, null);
     });
+});
 
     message(
         "O primeiro seis de cada jogador coloca duas peças em jogo."
@@ -474,7 +508,9 @@ $("cancel-choice").addEventListener("click", () => {
     $("choice-modal").classList.add("hidden");
 });
 
-initializeDice(diceElements);
+Object.values(playerDice).forEach(dice => {
+    initializeDice(dice);
+});
 
 renderBoard();
 newGame();
