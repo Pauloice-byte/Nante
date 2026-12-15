@@ -89,15 +89,23 @@ button:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
 .section-title h1 { margin-top: 7px; font-size: clamp(24px,3vw,38px); }
 .player-count { color: var(--muted); font-size: 11px; }
 
-/* BOARD FRAME */
+/* =====================================================
+   PREMIUM BOARD FRAME
+===================================================== */
+
 .board-wrap {
     width: 100%;
-    padding: 14px;
+    padding: 18px;
     overflow: visible;
-    border: 1px solid #e7b84b55;
-    border-radius: 20px;
-    background: linear-gradient(145deg,#282d35,#11151c);
-    box-shadow: 0 25px 70px #0009;
+    border: 1px solid rgba(231,184,75,.55);
+    border-radius: 22px;
+
+    background:
+        linear-gradient(145deg,#303943,#151b23);
+
+    box-shadow:
+        0 30px 70px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 .game-board {
@@ -111,11 +119,11 @@ button:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
         repeat(11,minmax(0,1fr))
         minmax(0,3fr)
         repeat(11,minmax(0,1fr));
-    width: min(100%,760px);
+    width: min(100%,900px);
     aspect-ratio: 1 / 1;
     margin: auto;
     gap: 2px;
-    padding: 8px;
+    padding: 10px;
     overflow: visible;
     isolation: isolate;
     border-radius: 14px;
@@ -309,52 +317,212 @@ button:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
     gap: 1px;
 }
 
-/* PIECES */
+/* =====================================================
+   NANTE 3D BOARD GAME PAWNS
+===================================================== */
+
 .piece-layer {
     position: absolute;
     inset: 0;
+
     display: flex;
     flex-wrap: wrap;
+
     align-items: center;
     justify-content: center;
+
     gap: 1px;
+
     z-index: 5;
     pointer-events: none;
 }
 
+/* PAWN BODY */
+
 .piece {
     position: relative;
+
     width: 76%;
-    max-width: 27px;
-    aspect-ratio: 1;
+    height: 88%;
+
+    max-width: 29px;
+    max-height: 34px;
+
+    flex: 0 0 auto;
+
     padding: 0;
-    border: 2px solid white;
-    border-radius: 50%;
-    pointer-events: auto;
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+
     cursor: pointer;
-    box-shadow:
-        inset 0 3px 4px #ffffffa6,
-        inset 0 -4px 5px #0005,
-        0 3px 4px #0006;
-    transition: transform .15s ease;
+    pointer-events: auto;
+
+    isolation: isolate;
+
+    transition:
+        transform .2s ease,
+        filter .2s ease;
 }
 
-.piece:hover { transform: translateY(-3px) scale(1.12); }
+/* PAWN BASE AND BODY */
 
-.piece.blue { background: radial-gradient(circle at 30% 25%,#bceaff,#1682d5 55%,#064477); }
-.piece.green { background: radial-gradient(circle at 30% 25%,#d2ffd6,#25a94d 55%,#075a2a); }
-.piece.yellow { background: radial-gradient(circle at 30% 25%,#fffbd0,#edb927 55%,#94620b); }
-.piece.red { background: radial-gradient(circle at 30% 25%,#ffd4cf,#e4443c 55%,#831b24); }
+.piece::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: 72%;
+
+    z-index: 1;
+
+    clip-path: polygon(
+        36% 0,
+        64% 0,
+        70% 48%,
+        100% 82%,
+        96% 100%,
+        4% 100%,
+        0 82%,
+        30% 48%
+    );
+
+    border-radius: 3px;
+
+    box-shadow:
+        inset 2px 2px 3px rgba(255,255,255,.45),
+        inset -3px -3px 4px rgba(0,0,0,.35),
+        0 3px 4px rgba(0,0,0,.4);
+}
+
+/* PAWN HEAD */
+
+.piece::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 27%;
+
+    width: 46%;
+    aspect-ratio: 1;
+
+    z-index: 2;
+
+    border-radius: 50%;
+
+    box-shadow:
+        inset 2px 2px 3px rgba(255,255,255,.65),
+        inset -2px -3px 4px rgba(0,0,0,.3),
+        0 2px 3px rgba(0,0,0,.35);
+}
+
+/* BLUE */
+
+.piece.blue::before,
+.piece.blue::after {
+    background:
+        linear-gradient(
+            145deg,
+            #bceaff 0%,
+            #258fe0 38%,
+            #0860a9 75%,
+            #043b70 100%
+        );
+}
+
+/* GREEN */
+
+.piece.green::before,
+.piece.green::after {
+    background:
+        linear-gradient(
+            145deg,
+            #d7ffdc 0%,
+            #39c968 38%,
+            #13863e 75%,
+            #075326 100%
+        );
+}
+
+/* YELLOW */
+
+.piece.yellow::before,
+.piece.yellow::after {
+    background:
+        linear-gradient(
+            145deg,
+            #fffbd0 0%,
+            #f5d04e 38%,
+            #d99a13 75%,
+            #91600a 100%
+        );
+}
+
+/* RED */
+
+.piece.red::before,
+.piece.red::after {
+    background:
+        linear-gradient(
+            145deg,
+            #ffd8d2 0%,
+            #f0645c 38%,
+            #c52f36 75%,
+            #811923 100%
+        );
+}
+
+/* LIGHT REFLECTION */
 
 .piece-shine {
     position: absolute;
-    top: 13%;
-    left: 22%;
-    width: 30%;
-    height: 20%;
+
+    top: 8%;
+    left: 34%;
+
+    width: 18%;
+    height: 13%;
+
+    z-index: 3;
+
     border-radius: 50%;
-    background: #ffffffcc;
-    transform: rotate(-35deg);
+
+    background: rgba(255,255,255,.85);
+
+    filter: blur(.5px);
+}
+
+/* HOVER EFFECT */
+
+.piece:hover {
+    transform: translateY(-4px) scale(1.12);
+
+    filter:
+        brightness(1.15)
+        drop-shadow(0 5px 4px rgba(0,0,0,.45));
+
+    z-index: 10;
+}
+
+/* SELECTED PAWN */
+
+.piece.selected {
+    transform: translateY(-5px) scale(1.18);
+
+    filter:
+        brightness(1.2)
+        drop-shadow(0 0 7px var(--gold))
+        drop-shadow(0 5px 4px rgba(0,0,0,.5));
+
+    z-index: 20;
 }
 
 /* LEGEND */
