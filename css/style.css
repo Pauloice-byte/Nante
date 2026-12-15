@@ -1717,3 +1717,585 @@ footer {
     }
 
 }
+/* =====================================================
+   NANTE — FOONY-INSPIRED RESPONSIVE GAME TABLE
+===================================================== */
+
+.app-shell {
+    width: 100%;
+    max-width: 2200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 16px;
+    align-items: start;
+    padding: 12px 0;
+}
+
+.game-main {
+    min-width: 0;
+}
+
+.game-heading {
+    margin-bottom: 8px;
+}
+
+.game-heading h1 {
+    font-size: clamp(18px, 2vw, 26px);
+}
+
+.game-heading .player-count {
+    font-size: 10px;
+}
+
+
+/* =====================================================
+   PLAYING AREA
+===================================================== */
+
+.game-table {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+
+    display: block;
+
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+
+/* SINGLE BOARD */
+
+.board-wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.game-board {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1 / 1;
+
+    margin: 0 auto;
+
+    border: 3px solid #bd9954;
+    border-radius: 8px;
+
+    box-shadow:
+        0 5px 0 #09281f,
+        0 12px 25px #0008;
+}
+
+
+/* =====================================================
+   PLAYER CORNER POSITIONS
+===================================================== */
+
+.player-station {
+    position: absolute;
+    z-index: 30;
+
+    display: grid;
+    grid-template-columns: 36px auto;
+    grid-template-areas:
+        "avatar details"
+        "dice dice";
+
+    align-items: center;
+    gap: 4px 7px;
+
+    width: 112px;
+    min-width: 0;
+
+    padding: 7px;
+
+    border: 1px solid #ffffff30;
+    border-radius: 12px;
+
+    background: rgba(8, 13, 17, .88);
+    backdrop-filter: blur(8px);
+
+    box-shadow: 0 4px 14px #0008;
+
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.player-blue {
+    top: 8px;
+    left: 8px;
+}
+
+.player-green {
+    top: 8px;
+    right: 8px;
+}
+
+.player-red {
+    bottom: 8px;
+    left: 8px;
+}
+
+.player-yellow {
+    bottom: 8px;
+    right: 8px;
+}
+
+.player-station.active {
+    border-color: var(--gold-light);
+
+    box-shadow:
+        0 0 0 1px #d6b36a88,
+        0 0 18px #d6b36a55;
+}
+
+
+/* AVATARS */
+
+.avatar {
+    grid-area: avatar;
+
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    border: 2px solid #ffffff70;
+
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.player-blue .avatar {
+    background: linear-gradient(145deg,#55baff,#07549a);
+}
+
+.player-green .avatar {
+    background: linear-gradient(145deg,#75e78e,#08733a);
+}
+
+.player-red .avatar {
+    background: linear-gradient(145deg,#ff897d,#a91f27);
+}
+
+.player-yellow .avatar {
+    background: linear-gradient(145deg,#ffe878,#c88b0b);
+}
+
+
+/* PLAYER DETAILS */
+
+.player-details {
+    grid-area: details;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.player-details strong {
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.player-details span {
+    font-size: 9px;
+    color: #aab5ae;
+}
+
+
+/* DICE BESIDE PLAYER AVATARS */
+
+.player-dice {
+    grid-area: dice;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    margin: 3px 0 0;
+}
+
+.player-dice .die {
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: transparent;
+    box-shadow: none;
+
+    perspective: 500px;
+}
+
+.player-dice .die:disabled {
+    opacity: .38;
+    filter: grayscale(.4);
+}
+
+.player-dice .die:not(:disabled) {
+    opacity: 1;
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   3D DICE
+===================================================== */
+
+.die-cube {
+    --cube-size: 32px;
+
+    position: relative;
+
+    width: var(--cube-size);
+    height: var(--cube-size);
+
+    transform-style: preserve-3d;
+
+    filter: drop-shadow(0 3px 3px #0009);
+}
+
+.cube-face {
+    border: 1px solid #d0c4a9;
+    border-radius: 6px;
+
+    background:
+        linear-gradient(145deg,#fffef9,#e8dfcd 70%,#c9bda5);
+
+    box-shadow:
+        inset 1px 1px 3px #fff,
+        inset -2px -2px 3px #a99c83;
+}
+
+.pip {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle at 30% 25%,#555,#111);
+
+    box-shadow: inset 0 1px 2px #000;
+}
+
+.cube-front {
+    transform: translateZ(16px);
+}
+
+.cube-back {
+    transform: rotateY(180deg) translateZ(16px);
+}
+
+.cube-right {
+    transform: rotateY(90deg) translateZ(16px);
+}
+
+.cube-left {
+    transform: rotateY(-90deg) translateZ(16px);
+}
+
+.cube-top {
+    transform: rotateX(90deg) translateZ(16px);
+}
+
+.cube-bottom {
+    transform: rotateX(-90deg) translateZ(16px);
+}
+
+
+/* =====================================================
+   CONTROLS
+===================================================== */
+
+.game-controls {
+    margin-top: 12px;
+    padding: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    border: 1px solid var(--luxury-border);
+    border-radius: 12px;
+
+    background: #151a1e;
+}
+
+.game-message {
+    margin-top: 8px;
+}
+
+
+/* =====================================================
+   CHAT — DESKTOP
+===================================================== */
+
+.chat-panel {
+    min-width: 0;
+    height: min(760px, calc(100dvh - 110px));
+    min-height: 420px;
+
+    display: flex;
+    flex-direction: column;
+
+    border: 1px solid var(--luxury-border);
+    border-radius: 14px;
+
+    background: linear-gradient(160deg,#1b2226,#101518);
+
+    overflow: hidden;
+}
+
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1050px) {
+
+    .game-layout {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 12px;
+    }
+
+    .player-station {
+        width: 100px;
+        padding: 6px;
+    }
+
+    .avatar {
+        width: 31px;
+        height: 31px;
+    }
+
+    .player-dice .die {
+        width: 31px;
+        height: 31px;
+        flex-basis: 31px;
+    }
+
+    .die-cube {
+        --cube-size: 28px;
+    }
+
+    .cube-front { transform: translateZ(14px); }
+    .cube-back { transform: rotateY(180deg) translateZ(14px); }
+    .cube-right { transform: rotateY(90deg) translateZ(14px); }
+    .cube-left { transform: rotateY(-90deg) translateZ(14px); }
+    .cube-top { transform: rotateX(90deg) translateZ(14px); }
+    .cube-bottom { transform: rotateX(-90deg) translateZ(14px); }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 760px) {
+
+    .app-shell {
+        padding: 0 5px;
+    }
+
+    .topbar {
+        min-height: 55px;
+    }
+
+    .game-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 8px 0;
+    }
+
+    .game-main {
+        width: 100%;
+    }
+
+    .game-heading {
+        padding: 0 5px;
+        margin-bottom: 6px;
+    }
+
+    .game-heading h1 {
+        font-size: 17px;
+    }
+
+    .game-heading .eyebrow {
+        font-size: 8px;
+    }
+
+    .game-heading .player-count {
+        font-size: 8px;
+    }
+
+    .game-table {
+        width: 100%;
+    }
+
+    .game-board {
+        width: 100%;
+        border-width: 2px;
+        border-radius: 4px;
+    }
+
+    .player-station {
+        width: 88px;
+        padding: 5px;
+        border-radius: 9px;
+        gap: 3px 5px;
+    }
+
+    .player-blue,
+    .player-green {
+        top: 5px;
+    }
+
+    .player-red,
+    .player-yellow {
+        bottom: 5px;
+    }
+
+    .player-blue,
+    .player-red {
+        left: 5px;
+    }
+
+    .player-green,
+    .player-yellow {
+        right: 5px;
+    }
+
+    .avatar {
+        width: 27px;
+        height: 27px;
+        font-size: 11px;
+    }
+
+    .player-details strong {
+        font-size: 9px;
+    }
+
+    .player-details span {
+        font-size: 8px;
+    }
+
+    .player-dice {
+        gap: 5px;
+    }
+
+    .player-dice .die {
+        width: 27px;
+        height: 27px;
+        flex-basis: 27px;
+    }
+
+    .die-cube {
+        --cube-size: 24px;
+    }
+
+    .cube-front { transform: translateZ(12px); }
+    .cube-back { transform: rotateY(180deg) translateZ(12px); }
+    .cube-right { transform: rotateY(90deg) translateZ(12px); }
+    .cube-left { transform: rotateY(-90deg) translateZ(12px); }
+    .cube-top { transform: rotateX(90deg) translateZ(12px); }
+    .cube-bottom { transform: rotateX(-90deg) translateZ(12px); }
+
+    .game-controls {
+        margin-top: 8px;
+        padding: 10px;
+        justify-content: center;
+    }
+
+    .turn-information {
+        width: 100%;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+
+    .chat-panel {
+        width: 100%;
+        height: 300px;
+        min-height: 300px;
+    }
+
+    .app-footer {
+        padding: 10px 4px;
+    }
+}
+
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 380px) {
+
+    .player-station {
+        width: 78px;
+        padding: 4px;
+    }
+
+    .avatar {
+        width: 24px;
+        height: 24px;
+    }
+
+    .player-details strong {
+        font-size: 8px;
+    }
+
+    .player-dice .die {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
+    }
+
+    .die-cube {
+        --cube-size: 21px;
+    }
+
+    .cube-front { transform: translateZ(10.5px); }
+    .cube-back { transform: rotateY(180deg) translateZ(10.5px); }
+    .cube-right { transform: rotateY(90deg) translateZ(10.5px); }
+    .cube-left { transform: rotateY(-90deg) translateZ(10.5px); }
+    .cube-top { transform: rotateX(90deg) translateZ(10.5px); }
+    .cube-bottom { transform: rotateX(-90deg) translateZ(10.5px); }
+
+}
