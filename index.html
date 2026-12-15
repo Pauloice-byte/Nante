@@ -8,257 +8,74 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
 <div class="app-shell">
-
     <header class="topbar">
-
         <div class="brand">
             <div class="brand-mark">N</div>
-            <div>
-                <strong>NANTE</strong>
-                <small>NÃO TE ERRITES</small>
-            </div>
+            <div><strong>NANTE</strong><small>NÃO TE ERRITES</small></div>
         </div>
-
-        <div class="topbar-center">
-            <span class="live-indicator"></span>
-            <span>PARTIDA EM CURSO</span>
-        </div>
-
-        <div class="topbar-actions">
-            <button class="icon-button" id="sound-toggle" aria-label="Som">♫</button>
-            <button class="icon-button" id="voice-toggle" aria-label="Voz">🎙</button>
-            <button class="icon-button" id="new-game-button" aria-label="Novo jogo">↻</button>
-        </div>
-
+        <div class="topbar-center"><span class="live-indicator"></span> PARTIDA LOCAL</div>
+        <button id="new-game-button" class="new-game-button">NOVO JOGO ↻</button>
     </header>
 
-
     <main class="game-layout">
-
         <section class="game-main">
-
             <div class="game-heading">
-                <div>
-                    <span class="eyebrow">NANTE · ANGOLA</span>
-                    <h1>A tua mesa está pronta.</h1>
-                </div>
-
+                <div><span class="eyebrow">NANTE · ANGOLA</span><h1>A tua mesa está pronta.</h1></div>
                 <span class="player-count">4 JOGADORES · 12 PEÇAS</span>
             </div>
 
-
-            <div class="game-table">
-
-                <!-- BLUE PLAYER -->
+            <div class="game-stage">
                 <div class="player-station player-blue" data-player="blue">
-
-                    <div class="avatar">A</div>
-
-                    <div class="player-details">
-                        <strong>Azul</strong>
-                        <span>3 peças</span>
-                    </div>
-
-                    <div class="player-dice">
-                        <button class="die" id="die-blue-one" aria-label="Dado azul 1"></button>
-                        <button class="die" id="die-blue-two" aria-label="Dado azul 2"></button>
-                    </div>
-
+                    <div class="avatar">A</div><div class="player-details"><strong>Azul</strong><span>3 peças</span></div>
+                    <div class="player-dice"><button class="die" id="die-blue-one"></button><button class="die" id="die-blue-two"></button></div>
                 </div>
-
-
-                <!-- GREEN PLAYER -->
                 <div class="player-station player-green" data-player="green">
-
-                    <div class="avatar">V</div>
-
-                    <div class="player-details">
-                        <strong>Verde</strong>
-                        <span>3 peças</span>
-                    </div>
-
-                    <div class="player-dice">
-                        <button class="die" id="die-green-one" aria-label="Dado verde 1"></button>
-                        <button class="die" id="die-green-two" aria-label="Dado verde 2"></button>
-                    </div>
-
+                    <div class="avatar">V</div><div class="player-details"><strong>Verde</strong><span>3 peças</span></div>
+                    <div class="player-dice"><button class="die" id="die-green-one"></button><button class="die" id="die-green-two"></button></div>
                 </div>
-
-
-                <!-- GAME BOARD -->
-                <div class="board-wrap">
-                    <div id="game-board" class="game-board"></div>
-                </div>
-
-
-                <!-- RED PLAYER -->
                 <div class="player-station player-red" data-player="red">
-
-                    <div class="avatar">V</div>
-
-                    <div class="player-details">
-                        <strong>Vermelho</strong>
-                        <span>3 peças</span>
-                    </div>
-
-                    <div class="player-dice">
-                        <button class="die" id="die-red-one" aria-label="Dado vermelho 1"></button>
-                        <button class="die" id="die-red-two" aria-label="Dado vermelho 2"></button>
-                    </div>
-
+                    <div class="avatar">P</div><div class="player-details"><strong>Vermelho · Tu</strong><span>3 peças</span></div>
+                    <div class="player-dice"><button class="die" id="die-red-one"></button><button class="die" id="die-red-two"></button></div>
                 </div>
-
-
-                <!-- YELLOW PLAYER -->
                 <div class="player-station player-yellow" data-player="yellow">
-
-                    <div class="avatar">A</div>
-
-                    <div class="player-details">
-                        <strong>Amarelo</strong>
-                        <span>3 peças</span>
-                    </div>
-
-                    <div class="player-dice">
-                        <button class="die" id="die-yellow-one" aria-label="Dado amarelo 1"></button>
-                        <button class="die" id="die-yellow-two" aria-label="Dado amarelo 2"></button>
-                    </div>
-
+                    <div class="avatar">A</div><div class="player-details"><strong>Amarelo</strong><span>3 peças</span></div>
+                    <div class="player-dice"><button class="die" id="die-yellow-one"></button><button class="die" id="die-yellow-two"></button></div>
                 </div>
-
+                <div class="board-wrap"><div id="game-board" class="game-board"></div></div>
             </div>
 
-
-            <!-- GAME CONTROLS -->
             <div class="game-controls">
-
                 <div class="turn-information">
-
                     <span class="eyebrow">VEZ DE JOGAR</span>
-
                     <div class="current-player">
-                        <span id="current-player-marker"
-                              class="player-marker blue"></span>
-
-                        <div>
-                            <h2 id="current-player-name">Azul</h2>
-                            <p id="turn-message">Lança os dados.</p>
-                        </div>
+                        <span id="current-player-marker" class="player-marker red"></span>
+                        <div><h2 id="current-player-name">Vermelho</h2><p id="turn-message">Clica num dos teus dados para lançar.</p></div>
                     </div>
-
                 </div>
-
-
-                <button id="roll-button" class="primary-button">
-                    LANÇAR OS DADOS <span>↗</span>
-                </button>
-
-
-                <div class="action-row">
-
-                    <button id="use-die-one" class="small-button" disabled>
-                        Usar dado 1
-                    </button>
-
-                    <button id="use-die-two" class="small-button" disabled>
-                        Usar dado 2
-                    </button>
-
-                    <button id="combine-dice" class="small-button" disabled>
-                        Juntar dados
-                    </button>
-
-                </div>
-
+                <button id="combine-dice" class="small-button" disabled>JUNTAR OS DOIS DADOS</button>
+                <p id="game-message" class="game-message">É a tua vez, Vermelho. Clica num dos teus dados para lançar.</p>
             </div>
-
-
-            <p id="game-message" class="game-message">
-                O primeiro seis de cada jogador coloca duas peças em jogo.
-            </p>
-
         </section>
 
-
-        <!-- CHAT PANEL -->
         <aside class="chat-panel">
-
-            <div class="chat-header">
-                <div>
-                    <span class="eyebrow">COMUNIDADE</span>
-                    <h2>Conversa</h2>
-                </div>
-
-                <span class="online-count">● 4</span>
-            </div>
-
-
-            <div class="chat-messages" id="chat-messages">
-
-                <div class="chat-welcome">
-                    <span>✦</span>
-                    <p>Bem-vindos à mesa NANTE.</p>
-                    <small>Que comece o jogo!</small>
-                </div>
-
-            </div>
-
-
-            <form class="chat-input-area" id="chat-form">
-
-                <input
-                    type="text"
-                    id="chat-input"
-                    placeholder="Escreve uma mensagem..."
-                    maxlength="300"
-                    autocomplete="off"
-                >
-
-                <button type="submit" aria-label="Enviar">➤</button>
-
-            </form>
-
-            <div class="chat-footer">
-                A tua conversa é privada nesta mesa.
-            </div>
-
+            <div class="chat-header"><div><span class="eyebrow">MESA LOCAL</span><h2>Jogadores</h2></div><span class="online-count">4</span></div>
+            <div id="players-list" class="players-list"></div>
+            <div class="chat-note">Modo local: os quatro jogadores partilham este dispositivo. O chat online requer um servidor de partidas.</div>
         </aside>
-
     </main>
 
-
-    <footer class="app-footer">
-        <span>NANTE © 2026</span>
-        <span>FEITO EM ANGOLA</span>
-    </footer>
-
+    <footer class="app-footer"><span>NANTE © 2026</span><span>FEITO EM ANGOLA</span></footer>
 </div>
 
-
-<!-- KEEP THE EXISTING CHOICE MODAL -->
 <div id="choice-modal" class="modal hidden">
-
     <div class="modal-card">
-
         <span class="eyebrow">ESCOLHE A TUA JOGADA</span>
-
-        <h2 id="choice-title">Que peça queres mover?</h2>
-
+        <h2 id="choice-title">Escolhe o percurso</h2>
         <div id="piece-choices" class="piece-choices"></div>
-
-        <button id="cancel-choice" class="reset-button">
-            CANCELAR
-        </button>
-
+        <button id="cancel-choice" class="reset-button">CANCELAR</button>
     </div>
-
 </div>
-
-
-<!-- GAME JAVASCRIPT -->
 <script type="module" src="js/game.js"></script>
-
 </body>
 </html>
