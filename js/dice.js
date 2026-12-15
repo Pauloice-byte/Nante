@@ -371,59 +371,90 @@ function animateOneDie(flightDie, value, boardRect, index) {
 }
 
 export async function animateDice(elements, values, boardElement) {
-    const thisAnimation = ++animationId;
-
-    if (!boardElement || !boardElement.isConnected) {
-        throw new Error("NANTE: The game board is unavailable.");
-    }
 
     if (!Array.isArray(values) || values.length !== 2) {
         throw new Error("NANTE: Two dice results are required.");
     }
 
-    removePreviousOverlay();
+    const animations = elements.map((element, index) => {
 
-    const boardRect = boardElement.getBoundingClientRect();
+        if (!element) return Promise.resolve();
 
-    const overlay = document.createElement("div");
-    overlay.className = "dice-flight-layer";
-    document.body.appendChild(overlay);
+        const cube = element.querySelector(".die-cube");
 
-    activeOverlay = overlay;
+        if (!cube) return Promise.resolve();
 
-    const flights = [];
+        const value = values[index];
 
-    elements.forEach((element, index) => {
-        if (!element) return;
+        const spinX = 720 + secureRandomInt(4) * 360;
+        const spinY = 720 + secureRandomInt(4) * 360;
+        const spinZ = 360 + secureRandomInt(4) * 360;
 
-        const startRect = element.getBoundingClientRect();
-        const flightDie = createFlightDie(values[index], startRect);
+        const baseAngles = {
+            1: [90, 0, 0],
+            2: [0, 0, 0],
+            3: [0, 0, -90],
+            4: [0, 0, 90],
+            5: [180, 0, 0],
+            6: [-90, 0, 0]
+        };
 
-        overlay.appendChild(flightDie.flight);
-        flights.push({ ...flightDie, value: values[index], index });
+        const [baseX, baseY, baseZ] = baseAngles[value];
+
+        const finalOrientation =
+            `rotateX(${baseX + spinX}deg) ` +
+            `rotateY(${baseY + spinY}deg) ` +
+            `rotateZ(${baseZ + spinZ}deg)`;
+
+        const duration = 1300 + secureRandomInt(350);
+
+        const cubeAnimation = cube.animate(
+            [
+                {
+                    transform: "rotateX(0deg) rotateY(0deg) rotateZ(0deg)"
+                },
+                {
+                    transform:
+                        `rotateX(${spinX * .45}deg) ` +
+                        `rotateY(${spinY * .45}deg) ` +
+                        `rotateZ(${spinZ * .45}deg)`,
+                    offset: .55
+                },
+                {
+                    transform: finalOrientation
+                }
+            ],
+            {
+                duration,
+                easing: "cubic-bezier(.15,.65,.2,1)",
+                fill: "forwards"
+            }
+        );
+
+        const bounceAnimation = element.animate(
+            [
+                { transform: "translateY(0) scale(1)" },
+                { transform: "translateY(-18px) scale(1.08)", offset: .35 },
+                { transform: "translateY(2px) scale(.96)", offset: .68 },
+                { transform: "translateY(-5px) scale(1.02)", offset: .84 },
+                { transform: "translateY(0) scale(1)" }
+            ],
+            {
+                duration,
+                easing: "ease-out"
+            }
+        );
+
+        return Promise.all([
+            cubeAnimation.finished,
+            bounceAnimation.finished
+        ]).then(() => {
+            cube.style.transform = orientationFor(value);
+        });
+
     });
 
-    await Promise.all(
-        flights.map(item =>
-            animateOneDie(item, item.value, boardRect, item.index)
-        )
-    );
-
-    if (thisAnimation !== animationId) return;
-
-    /* Short pause to make the landing visible. */
-    await new Promise(resolve => setTimeout(resolve, 700));
-
-    if (thisAnimation !== animationId) return;
-
-    overlay.classList.add("dice-flight-fade");
-
-    await new Promise(resolve => setTimeout(resolve, 350));
-
-    if (thisAnimation === animationId) {
-        overlay.remove();
-        if (activeOverlay === overlay) activeOverlay = null;
-    }
+    await Promise.all(animations);
 }
 
 export function resetDiceAnimation() {
