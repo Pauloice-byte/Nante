@@ -228,7 +228,19 @@ export function renderTokens(players) {
                 destination = cells.get(key(position[0], position[1]));
             }
 
-            destination?.layer.appendChild(token);
+                       destination?.layer.appendChild(token);
         });
+    });
+
+    // Automatically arrange multiple pieces occupying one square.
+    board.querySelectorAll(".piece-layer").forEach(layer => {
+
+        const pieceCount = layer.querySelectorAll(".piece").length;
+
+        layer.classList.toggle(
+            "has-multiple",
+            pieceCount > 1
+        );
+
     });
 }
